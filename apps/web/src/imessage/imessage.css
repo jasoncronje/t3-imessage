@@ -357,7 +357,9 @@ html [data-chat-header][data-chat-header] {
   > div:first-child
   .chat-markdown-codeblock,
 [data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child pre,
-[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child table {
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown-table-container {
   background: var(--background);
   border: 1px solid var(--imsg-card-border);
   border-radius: 0.625rem;
@@ -390,6 +392,37 @@ html.dark
 
 [data-message-role="user"] [data-user-message-bubble] .chat-markdown hr {
   border-color: rgb(255 255 255 / 35%);
+}
+
+/* The card is the table's scroll container, so its border is never clipped and its corners
+   round. T3 sets outer cells flush with the prose; inside a card they need padding. */
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown-table-container {
+  overflow: hidden;
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  :is(th, td):first-child {
+  padding-inline-start: 0.875rem;
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  :is(th, td):last-child {
+  padding-inline-end: 0.875rem;
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  tbody
+  tr:last-child
+  td {
+  border-bottom: 0;
 }
 
 /* Finished tool calls read like Messages' small grey status text: no box, just a quiet line
