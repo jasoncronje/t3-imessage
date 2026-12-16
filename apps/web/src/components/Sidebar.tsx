@@ -567,7 +567,6 @@ function useSidebarThreads(input: {
       sortActiveBySend: folderGroups !== null,
       clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
     }),
-    (thread) => threadShellKey(thread) === routeRowThreadKey,
   );
   const partition = imessage.partition;
 

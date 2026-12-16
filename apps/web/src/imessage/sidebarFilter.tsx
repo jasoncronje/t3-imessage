@@ -38,7 +38,8 @@ export function useImessageSidebarFilter() {
 /**
  * Keeps the sections of T3's sidebar partition that match the filter. Done is pinned and active
  * threads with no agent running; Working adds running ones from those sections to the Working
- * shelf. The open thread stays listed so the user can see where they are.
+ * shelf. Filtering is strict: the open thread is hidden too when it doesn't match, so a running
+ * thread never shows under Done.
  */
 export function applyImessageSidebarFilter<
   T extends FilterableThread,
@@ -46,7 +47,6 @@ export function applyImessageSidebarFilter<
 >(
   filter: ImessageSidebarFilter | null,
   partition: P & SectionedThreads<T>,
-  isOpen: (thread: T) => boolean,
 ): { readonly partition: P; readonly counts: ImessageSidebarFilterCounts } {
   const inbox = [...partition.pinnedThreads, ...partition.activeThreads];
   const runningInInbox = inbox.filter(isThreadWorking).length;
@@ -58,7 +58,7 @@ export function applyImessageSidebarFilter<
   };
   if (filter === null) return { partition, counts };
   const keep = (list: readonly T[], matches: (thread: T) => boolean) =>
-    list.filter((thread) => matches(thread) || isOpen(thread));
+    list.filter((thread) => matches(thread));
   const inboxMatches =
     filter === "done"
       ? (thread: T) => !isThreadWorking(thread)
