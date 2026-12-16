@@ -1545,16 +1545,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // Components are created here rather than in itemNode, where the compiler cannot cache them:
   // a fresh element would re-render each one whenever the row does.
   const projectFavicon = props.project ? (
-    <ProjectFavicon
-      project={props.project}
-      fallbackProjects={projectIconFallbacks}
-      className={cn(
-        "size-4 shrink-0",
-        variant === "outline" &&
-          variantAction === "unsettle" &&
-          `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
-      )}
-    />
+    <span data-imsg-row-avatar className="inline-flex shrink-0">
+      <ProjectFavicon
+        project={props.project}
+        fallbackProjects={projectIconFallbacks}
+        className={cn(
+          "size-4 shrink-0",
+          variant === "outline" &&
+            variantAction === "unsettle" &&
+            `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
+        )}
+      />
+    </span>
   ) : null;
   const compactEnvironment =
     props.environmentLabel === null ? null : (

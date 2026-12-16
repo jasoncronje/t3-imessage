@@ -160,6 +160,52 @@ html.dark [data-app-sidebar][data-app-sidebar] {
   color: #fff !important;
 }
 
+/* Card rows read like Messages conversations: a large round project icon on the left, the
+   lines beside it, and hairline separators that start at the text. */
+[data-testid="sidebar-row-card"] > div:has([data-imsg-row-avatar]) {
+  padding-left: calc(var(--sidebar-row-content-inset) + 3.25rem);
+}
+
+[data-testid="sidebar-row-card"] [data-imsg-row-avatar] {
+  position: absolute;
+  left: var(--sidebar-row-content-inset);
+  top: 50%;
+  translate: 0 -50%;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+[data-testid="sidebar-row-card"] [data-imsg-row-avatar] > * {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  opacity: 1;
+}
+
+[data-testid="sidebar-row-card"] span.text-sm {
+  font-weight: 600;
+}
+
+li:has(> * > [data-testid="sidebar-row-card"]) {
+  position: relative;
+}
+
+li:has(> * > [data-testid="sidebar-row-card"])::after,
+li:has(> [data-testid="sidebar-row-card"])::after {
+  content: "";
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0;
+  left: calc(var(--sidebar-row-content-inset) + 3.25rem);
+  border-bottom: 1px solid var(--sidebar-border);
+  pointer-events: none;
+}
+
+li:has([data-testid="sidebar-row-card"][aria-current="page"])::after,
+li:has(+ li [data-testid="sidebar-row-card"][aria-current="page"])::after {
+  display: none;
+}
+
 /* ---------- Header ---------- */
 
 /* Messages' contact header: round icon on top, then the name with a chevron and a grey
