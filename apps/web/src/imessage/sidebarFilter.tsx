@@ -143,9 +143,7 @@ export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterC
             onClick={() => selectImessageSidebarFilter(value)}
           >
             <span className="truncate">{labels[value]}</span>
-            {props.counts[value] > 0 ? (
-              <span data-imsg-filter-count="">{props.counts[value]}</span>
-            ) : null}
+            <span data-imsg-filter-count={props.counts[value]}>{props.counts[value]}</span>
           </button>
         );
         if (!shortcutsEnabled) return button;

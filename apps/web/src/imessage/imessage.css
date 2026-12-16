@@ -130,8 +130,23 @@ html.dark [data-app-sidebar][data-app-sidebar] {
 
 @container (width < 18rem) {
   [data-imsg-filter] {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    height: 2.25rem;
     padding-inline: 0.125rem;
     font-size: 0.6875rem;
+    line-height: 1.25;
+  }
+
+  [data-imsg-filter] > .truncate {
+    max-width: 100%;
+  }
+}
+
+@container (width >= 18rem) {
+  [data-imsg-filter-count="0"] {
+    display: none;
   }
 }
 
