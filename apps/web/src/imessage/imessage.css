@@ -1,19 +1,21 @@
-/* Messages-style skin, imported once from main.tsx after index.css. Every selector targets
-   markup T3 already renders, so no component changes. Repeated selectors outrank the base and
-   theme token blocks so the skin holds in light and dark. Original CSS only, no Apple assets. */
+/* Messages skin, imported after index.css. The root specificity keeps the palette
+   above T3's theme presets. */
 
 html:root:root:root {
-  --imsg-blue: #0b84fe;
-  --imsg-blue-hover: #0a74e0;
+  --imsg-blue: #007aff;
+  --imsg-blue-hover: #0069df;
   --imsg-incoming: #e9e9eb;
-  --imsg-incoming-foreground: #000;
-  --imsg-card: rgb(0 0 0 / 4%);
-  --imsg-card-border: rgb(0 0 0 / 7%);
+  --imsg-incoming-foreground: #171719;
+  --imsg-card: rgb(0 0 0 / 5%);
+  --imsg-card-border: rgb(0 0 0 / 9%);
   --imsg-rule: rgb(0 0 0 / 16%);
-  --imsg-time: #8e8e93;
-  --imsg-monogram-top: #a5abb8;
-  --imsg-monogram-bottom: #858994;
-  --imsg-search: rgb(0 0 0 / 6%);
+  --imsg-time: #707077;
+  --imsg-glass: rgb(255 255 255 / 66%);
+  --imsg-highlight: rgb(255 255 255 / 90%);
+  --imsg-shadow: inset 0 1px var(--imsg-highlight), 0 1px 4px rgb(0 0 0 / 6%);
+  --imsg-focus: color-mix(in srgb, var(--imsg-blue) 40%, transparent);
+  --app-scrollbar-thumb: rgb(0 0 0 / 24%);
+  --app-scrollbar-thumb-hover: rgb(0 0 0 / 42%);
   --font-sans:
     system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
   --background: #fff;
@@ -25,15 +27,18 @@ html:root:root:root {
 }
 
 html.dark:root:root {
-  --imsg-incoming: #3b3b3d;
-  --imsg-incoming-foreground: #fff;
-  --imsg-card: rgb(255 255 255 / 5%);
-  --imsg-card-border: rgb(255 255 255 / 8%);
+  --imsg-blue: #0a84ff;
+  --imsg-blue-hover: #3097ff;
+  --imsg-incoming: #39393b;
+  --imsg-incoming-foreground: #fafafa;
+  --imsg-card: rgb(255 255 255 / 8%);
+  --imsg-card-border: rgb(255 255 255 / 11%);
   --imsg-rule: rgb(255 255 255 / 20%);
-  --imsg-time: #98989d;
-  --imsg-monogram-top: #6c6c70;
-  --imsg-monogram-bottom: #4f4f53;
-  --imsg-search: rgb(255 255 255 / 8%);
+  --imsg-time: #acacb2;
+  --imsg-glass: rgb(72 72 76 / 72%);
+  --imsg-highlight: rgb(255 255 255 / 10%);
+  --app-scrollbar-thumb: rgb(255 255 255 / 30%);
+  --app-scrollbar-thumb-hover: rgb(255 255 255 / 48%);
   --background: #1e1e1e;
 }
 
@@ -45,12 +50,11 @@ body {
 /* ---------- Sidebar ---------- */
 
 html [data-app-sidebar][data-app-sidebar] {
-  --sidebar: rgb(232 232 234 / 82%);
+  --sidebar: rgb(235 235 237 / 88%);
   --sidebar-row-hover: rgb(0 0 0 / 5%);
   --sidebar-row-selected: rgb(0 0 0 / 7%);
   --sidebar-row-active: var(--imsg-blue);
   --sidebar-border: rgb(0 0 0 / 8%);
-  --sidebar-stage-fade: rgb(232 232 234);
 }
 
 html.dark [data-app-sidebar][data-app-sidebar] {
@@ -59,76 +63,97 @@ html.dark [data-app-sidebar][data-app-sidebar] {
   --sidebar-row-selected: rgb(255 255 255 / 9%);
   --sidebar-row-active: var(--imsg-blue);
   --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-stage-fade: rgb(44 44 46);
 }
 
-[data-app-sidebar] :is([data-slot="sidebar-inner"], [data-slot="sidebar"]) {
-  -webkit-backdrop-filter: saturate(1.8) blur(24px);
-  backdrop-filter: saturate(1.8) blur(24px);
+[data-app-sidebar] [data-slot="sidebar-inner"] {
+  backdrop-filter: saturate(1.5) blur(20px);
 }
 
-[data-app-sidebar] div:has(> input[type="search"]) {
-  height: 1.75rem;
-  border-radius: 0.5rem;
-  background: var(--imsg-search);
+/* Dev and nightly builds put a colored stage behind white toolbar controls. */
+[data-app-sidebar] .sidebar-stage-backdrop {
+  opacity: 0.09;
+}
+
+[data-sidebar-control] [data-sidebar="trigger"],
+[data-app-sidebar] .sidebar-stage-backdrop ~ * :is(a, a span, button) {
+  color: var(--sidebar-foreground);
+}
+
+[data-sidebar-control] [data-sidebar="trigger"]:hover,
+[data-app-sidebar] .sidebar-stage-backdrop ~ * button:hover {
+  background: var(--sidebar-row-hover);
+}
+
+[data-app-sidebar] div:has(> [data-slot="input-control"] > input[type="search"]) {
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+  background: var(--imsg-glass);
+  box-shadow: var(--imsg-shadow);
+  color: var(--imsg-time);
+}
+
+[data-app-sidebar] [data-slot="input-control"] input[type="search"] {
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 
-[data-app-sidebar] div:has(> input[type="search"]):focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--imsg-blue) 35%, transparent);
+[data-app-sidebar] div:has(> [data-slot="input-control"] > input[type="search"]:focus),
+[data-imsg-filter]:focus-visible {
+  outline: 3px solid var(--imsg-focus);
 }
 
-/* Done | Working | Snoozed | Settled filter under the search field (sidebarFilter.tsx),
-   drawn as a macOS segmented control. */
 [data-imsg-filter-bar] {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 2px;
   margin-top: 0.5rem;
   padding: 2px;
-  border-radius: 0.5rem;
-  background: var(--imsg-search);
+  border-radius: 999px;
+  background: var(--imsg-card);
+  container-type: inline-size;
 }
 
 [data-imsg-filter] {
   display: flex;
+  flex: 1 1 auto;
   min-width: 0;
-  height: 1.75rem;
+  height: 1.625rem;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  padding: 0 0.25rem;
-  border-radius: 0.375rem;
+  gap: 0.1875rem;
+  padding-inline: 0.25rem;
+  border-radius: inherit;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--sidebar-foreground);
   cursor: pointer;
 }
 
+@container (width < 18rem) {
+  [data-imsg-filter] {
+    padding-inline: 0.125rem;
+    font-size: 0.6875rem;
+  }
+}
+
 [data-imsg-filter]:hover:not([aria-pressed="true"]) {
   background: var(--sidebar-row-hover);
 }
 
-[data-imsg-filter]:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--imsg-blue) 35%, transparent);
-}
-
 [data-imsg-filter][aria-pressed="true"] {
-  background: var(--imsg-blue);
-  color: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  background: color-mix(in srgb, var(--imsg-glass), white 12%);
+  color: var(--sidebar-foreground);
+  font-weight: 600;
+  box-shadow: var(--imsg-shadow);
 }
 
 [data-imsg-filter-count] {
   font-size: 0.6875rem;
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--imsg-time);
 }
 
 [data-imsg-filter][aria-pressed="true"] [data-imsg-filter-count] {
-  color: rgb(255 255 255 / 80%);
+  color: inherit;
 }
 
 /* The filter picks one section, so T3's shelf headers would only repeat it. */
@@ -147,7 +172,7 @@ html.dark [data-app-sidebar][data-app-sidebar] {
 }
 
 [data-sidebar-row] {
-  border-radius: 0.625rem;
+  border-radius: 0.8125rem;
 }
 
 [data-sidebar-row][aria-current="page"] {
@@ -160,19 +185,36 @@ html.dark [data-app-sidebar][data-app-sidebar] {
   color: #fff !important;
 }
 
-/* Card rows read like Messages conversations: a large round project icon on the left, the
-   lines beside it, and hairline separators that start at the text. */
-[data-testid="sidebar-row-card"] > div:has([data-imsg-row-avatar]) {
-  padding-left: calc(var(--sidebar-row-content-inset) + 3.25rem);
+[data-sidebar-row][aria-current="page"] :is(.text-secondary-label, time) {
+  opacity: 0.85;
+}
+
+[data-sidebar-row][aria-current="page"]:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+
+[data-testid="sidebar-row-card"] {
+  --imsg-avatar-space: 0px;
+}
+
+[data-testid="sidebar-row-card"]:has([data-imsg-row-avatar]) {
+  --imsg-avatar-space: 3rem;
+}
+
+[data-testid="sidebar-row-card"] > div {
+  padding-inline-start: calc(var(--sidebar-row-content-inset) + var(--imsg-avatar-space));
 }
 
 [data-testid="sidebar-row-card"] [data-imsg-row-avatar] {
   position: absolute;
-  left: var(--sidebar-row-content-inset);
+  inset-inline-start: var(--sidebar-row-content-inset);
   top: 50%;
   translate: 0 -50%;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
 }
 
 [data-testid="sidebar-row-card"] [data-imsg-row-avatar] > * {
@@ -182,28 +224,25 @@ html.dark [data-app-sidebar][data-app-sidebar] {
   opacity: 1;
 }
 
+:is([data-imsg-row-avatar], [data-chat-header]) [data-slot="project-monogram"] svg {
+  border-radius: 50%;
+  font-family: var(--font-sans);
+}
+
 [data-testid="sidebar-row-card"] span.text-sm {
   font-weight: 600;
 }
 
-li:has(> * > [data-testid="sidebar-row-card"]) {
-  position: relative;
-}
-
-li:has(> * > [data-testid="sidebar-row-card"])::after,
-li:has(> [data-testid="sidebar-row-card"])::after {
+/* Keep the line inside the card so virtual rows retain their measured height. */
+[data-thread-item]:not(:last-child, :has(+ [data-thread-item] [aria-current="page"]))
+  [data-testid="sidebar-row-card"]:not([aria-current="page"], :hover)::after {
   content: "";
   position: absolute;
-  right: 0.625rem;
+  inset-inline: calc(var(--sidebar-row-content-inset) + var(--imsg-avatar-space))
+    var(--sidebar-row-content-inset);
   bottom: 0;
-  left: calc(var(--sidebar-row-content-inset) + 3.25rem);
   border-bottom: 1px solid var(--sidebar-border);
   pointer-events: none;
-}
-
-li:has([data-testid="sidebar-row-card"][aria-current="page"])::after,
-li:has(+ li [data-testid="sidebar-row-card"][aria-current="page"])::after {
-  display: none;
 }
 
 /* ---------- Header ---------- */
@@ -211,8 +250,8 @@ li:has(+ li [data-testid="sidebar-row-card"][aria-current="page"])::after {
 /* Messages' contact header: round icon on top, then the name with a chevron and a grey
    subtitle inside an outlined pill that the icon overlaps. The header grows to fit. */
 html [data-chat-header][data-chat-header] {
-  height: 4.5rem;
-  min-height: 4.5rem;
+  height: 4.875rem;
+  min-height: 4.875rem;
 }
 
 [data-chat-header] nav ol {
@@ -221,7 +260,7 @@ html [data-chat-header][data-chat-header] {
   width: fit-content;
   max-width: 100%;
   margin-inline: auto;
-  padding: 0.375rem 0.875rem;
+  padding: 0.25rem 0.875rem 0.375rem;
   flex-direction: column-reverse;
   justify-content: center;
   align-items: center;
@@ -229,7 +268,7 @@ html [data-chat-header][data-chat-header] {
 }
 
 [data-chat-header] nav ol:has(> li:first-child:not([aria-current])) {
-  padding-top: 1.875rem;
+  padding-top: 2.0625rem;
 }
 
 [data-chat-header] nav ol::before {
@@ -238,13 +277,14 @@ html [data-chat-header][data-chat-header] {
   inset: 0;
   z-index: -1;
   border: 1px solid var(--imsg-card-border);
-  border-radius: 0.875rem;
-  background: var(--background);
+  border-radius: 1.5rem;
+  background: var(--imsg-glass);
+  box-shadow: var(--imsg-shadow);
   pointer-events: none;
 }
 
 [data-chat-header] nav ol:has(> li:first-child:not([aria-current]))::before {
-  top: 1.5rem;
+  top: 1.625rem;
 }
 
 [data-chat-header] nav ol > li {
@@ -260,7 +300,9 @@ html [data-chat-header][data-chat-header] {
 
 /* T3 trims these text boxes to the cap height and baseline, and truncate's overflow then clips
    descenders. Full line boxes keep g, p and y whole. */
-[data-chat-header] nav ol > li [data-slot="workspace-breadcrumb-text"] {
+[data-chat-header] nav ol > li [data-slot="workspace-breadcrumb-text"],
+[data-chat-header] nav ol > li [data-slot="workspace-breadcrumb-text"] > span {
+  margin-block: 0;
   padding-block: 0;
   text-box: normal;
   line-height: 1.25;
@@ -286,8 +328,10 @@ html [data-chat-header][data-chat-header] {
   left: 50%;
   top: 0;
   translate: -50% 0;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  background: var(--background);
   border-radius: 50%;
 }
 
@@ -297,6 +341,14 @@ html [data-chat-header][data-chat-header] {
   width: 0.625rem;
   height: 0.625rem;
   color: var(--imsg-time);
+}
+
+[data-chat-header] nav ol > li:not([aria-current]) > button:not(:hover) {
+  color: inherit;
+}
+
+[data-chat-header] nav ol:has(button:hover)::before {
+  border-color: var(--imsg-rule);
 }
 
 /* ---------- Messages ---------- */
