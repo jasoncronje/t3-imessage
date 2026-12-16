@@ -9,6 +9,7 @@ html:root:root:root {
   --imsg-incoming-foreground: #000;
   --imsg-card: rgb(0 0 0 / 4%);
   --imsg-card-border: rgb(0 0 0 / 7%);
+  --imsg-rule: rgb(0 0 0 / 16%);
   --imsg-time: #8e8e93;
   --imsg-monogram-top: #a5abb8;
   --imsg-monogram-bottom: #858994;
@@ -28,6 +29,7 @@ html.dark:root:root {
   --imsg-incoming-foreground: #fff;
   --imsg-card: rgb(255 255 255 / 5%);
   --imsg-card-border: rgb(255 255 255 / 8%);
+  --imsg-rule: rgb(255 255 255 / 20%);
   --imsg-time: #98989d;
   --imsg-monogram-top: #6c6c70;
   --imsg-monogram-bottom: #4f4f53;
@@ -280,6 +282,18 @@ html.dark
   :not(pre)
   > code {
   background: rgb(255 255 255 / 10%);
+}
+
+/* Rules sit on the bubble fill, so they need a tint of the text color, not the page border. */
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  hr {
+  border-color: var(--imsg-rule);
+}
+
+[data-message-role="user"] [data-user-message-bubble] .chat-markdown hr {
+  border-color: rgb(255 255 255 / 35%);
 }
 
 /* Finished tool calls read like Messages' small grey status text: no box, just a quiet line
