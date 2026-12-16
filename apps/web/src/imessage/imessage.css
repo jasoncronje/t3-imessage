@@ -162,45 +162,59 @@ html.dark [data-app-sidebar][data-app-sidebar] {
 
 /* ---------- Header ---------- */
 
+/* Title over project name, with the project icon to their left. The ol shrinks to its text so
+   the block stays centered; the icon sits in its left padding. */
 [data-chat-header] nav ol {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-left: 2.375rem;
   flex-direction: column-reverse;
   justify-content: center;
-  align-items: center;
-  gap: 0;
+  align-items: flex-start;
+  gap: 0.3125rem;
 }
 
 [data-chat-header] nav ol > li {
   max-width: 100%;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 [data-chat-header] nav ol > li[aria-current="page"] {
   flex: 0 1 auto;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
 }
 
-[data-chat-header] nav ol > li[aria-current="page"] [data-slot="workspace-breadcrumb-text"] {
+[data-chat-header] nav ol > li [data-slot="workspace-breadcrumb-text"] {
   padding-block: 0;
 }
 
 [data-chat-header] nav ol > li:not([aria-current]) {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   color: var(--imsg-time);
-}
-
-[data-chat-header] nav ol > li:not([aria-current]) [data-slot="workspace-breadcrumb-text"] {
-  padding-block: 0;
 }
 
 [data-chat-header] nav ol > li[aria-hidden="true"] {
   display: none;
 }
 
-[data-chat-header] nav ol > li:not([aria-current]) img,
-[data-chat-header] nav ol > li:not([aria-current]) svg {
-  display: none;
+[data-chat-header]
+  nav
+  ol
+  > li:first-child:not([aria-current])
+  > *
+  > :first-child:not([data-slot="workspace-breadcrumb-text"]) {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.5rem;
 }
 
 /* ---------- Messages ---------- */
