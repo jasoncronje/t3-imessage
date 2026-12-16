@@ -1,0 +1,278 @@
+/* Messages-style skin, imported once from main.tsx after index.css. Every selector targets
+   markup T3 already renders, so no component changes. Repeated selectors outrank the base and
+   theme token blocks so the skin holds in light and dark. Original CSS only, no Apple assets. */
+
+html:root:root:root {
+  --imsg-blue: #0b84fe;
+  --imsg-blue-hover: #0a74e0;
+  --imsg-incoming: #e9e9eb;
+  --imsg-incoming-foreground: #000;
+  --imsg-card: rgb(0 0 0 / 4%);
+  --imsg-card-border: rgb(0 0 0 / 7%);
+  --imsg-time: #8e8e93;
+  --imsg-monogram-top: #a5abb8;
+  --imsg-monogram-bottom: #858994;
+  --imsg-search: rgb(0 0 0 / 6%);
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --background: #fff;
+  --primary: var(--imsg-blue);
+  --ring: var(--imsg-blue);
+  --message-action: var(--imsg-blue);
+  --message-action-foreground: #fff;
+  --message-action-hover: var(--imsg-blue-hover);
+}
+
+html.dark:root:root {
+  --imsg-incoming: #3b3b3d;
+  --imsg-incoming-foreground: #fff;
+  --imsg-card: rgb(255 255 255 / 5%);
+  --imsg-card-border: rgb(255 255 255 / 8%);
+  --imsg-time: #98989d;
+  --imsg-monogram-top: #6c6c70;
+  --imsg-monogram-bottom: #4f4f53;
+  --imsg-search: rgb(255 255 255 / 8%);
+  --background: #1e1e1e;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Sidebar ---------- */
+
+html [data-app-sidebar][data-app-sidebar] {
+  --sidebar: rgb(232 232 234 / 82%);
+  --sidebar-row-hover: rgb(0 0 0 / 5%);
+  --sidebar-row-selected: rgb(0 0 0 / 7%);
+  --sidebar-row-active: var(--imsg-blue);
+  --sidebar-border: rgb(0 0 0 / 8%);
+  --sidebar-stage-fade: rgb(232 232 234);
+}
+
+html.dark [data-app-sidebar][data-app-sidebar] {
+  --sidebar: rgb(44 44 46 / 82%);
+  --sidebar-row-hover: rgb(255 255 255 / 6%);
+  --sidebar-row-selected: rgb(255 255 255 / 9%);
+  --sidebar-row-active: var(--imsg-blue);
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-stage-fade: rgb(44 44 46);
+}
+
+[data-app-sidebar] :is([data-slot="sidebar-inner"], [data-slot="sidebar"]) {
+  -webkit-backdrop-filter: saturate(1.8) blur(24px);
+  backdrop-filter: saturate(1.8) blur(24px);
+}
+
+[data-app-sidebar] div:has(> input[type="search"]) {
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--imsg-search);
+  font-weight: 400;
+}
+
+[data-app-sidebar] div:has(> input[type="search"]):focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--imsg-blue) 35%, transparent);
+}
+
+[data-sidebar-row] {
+  border-radius: 0.625rem;
+}
+
+[data-sidebar-row][aria-current="page"] {
+  background: var(--imsg-blue) !important;
+  box-shadow: none !important;
+  color: #fff;
+}
+
+[data-sidebar-row][aria-current="page"] :is(span, div, p, time, svg, button) {
+  color: #fff !important;
+}
+
+/* ---------- Header ---------- */
+
+[data-chat-header] nav ol {
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+
+[data-chat-header] nav ol > li {
+  max-width: 100%;
+  justify-content: center;
+}
+
+[data-chat-header] nav ol > li[aria-current="page"] {
+  flex: 0 1 auto;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+[data-chat-header] nav ol > li[aria-current="page"] [data-slot="workspace-breadcrumb-text"] {
+  padding-block: 0;
+}
+
+[data-chat-header] nav ol > li:not([aria-current]) {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--imsg-time);
+}
+
+[data-chat-header] nav ol > li:not([aria-current]) [data-slot="workspace-breadcrumb-text"] {
+  padding-block: 0;
+}
+
+[data-chat-header] nav ol > li[aria-hidden="true"] {
+  display: none;
+}
+
+[data-chat-header] nav ol > li:not([aria-current]) img,
+[data-chat-header] nav ol > li:not([aria-current]) svg {
+  display: none;
+}
+
+/* ---------- Messages ---------- */
+
+[data-message-role="user"] [data-user-message-bubble].bg-message {
+  --message-surface: var(--imsg-blue);
+  --message-foreground: #fff;
+  --contrast-message-foreground: #fff;
+  background: var(--imsg-blue);
+  color: #fff;
+  max-width: 70%;
+  border-radius: 1.125rem;
+  border-bottom-right-radius: 0.3rem;
+  padding: 0.4375rem 0.875rem;
+}
+
+[data-user-message-bubble].bg-message :is(a, .chat-markdown a) {
+  color: #fff;
+  text-decoration: underline;
+}
+
+[data-user-message-bubble].bg-message .chat-markdown :not(pre) > code {
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+[data-user-message-bubble].bg-message pre,
+[data-user-message-bubble].bg-message .chat-markdown-codeblock {
+  background: rgb(0 0 0 / 18%);
+  color: #fff;
+  border-color: transparent;
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child {
+  width: fit-content;
+  max-width: 70%;
+  min-width: 2.5rem;
+  border-radius: 1.125rem;
+  border-bottom-left-radius: 0.3rem;
+  background: var(--imsg-incoming);
+  color: var(--imsg-incoming-foreground);
+  padding: 0.4375rem 0.875rem !important;
+}
+
+@media (max-width: 640px) {
+  [data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child,
+  [data-message-role="user"] [data-user-message-bubble].bg-message {
+    max-width: 85%;
+  }
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child .chat-markdown {
+  color: inherit;
+}
+
+/* Code, tables and diffs stay readable as quiet cards inside the grey bubble. */
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown-codeblock,
+[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child pre,
+[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child table {
+  background: var(--background);
+  border: 1px solid var(--imsg-card-border);
+  border-radius: 0.625rem;
+}
+
+[data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  :not(pre)
+  > code {
+  background: rgb(0 0 0 / 7%);
+}
+
+html.dark
+  [data-timeline-row-kind="message"][data-message-role="assistant"]
+  > div:first-child
+  .chat-markdown
+  :not(pre)
+  > code {
+  background: rgb(255 255 255 / 10%);
+}
+
+/* Tool calls and thinking sit under the bubble as subtle grey cards, never blue. */
+:is(
+    [data-timeline-row-kind="work"],
+    [data-timeline-row-kind="work-live"],
+    [data-timeline-row-kind="work-toggle"],
+    [data-timeline-row-kind="thinking"]
+  )
+  > div {
+  max-width: min(100%, 42rem);
+  padding: 0.125rem 0.5rem;
+  background: var(--imsg-card);
+  border: 1px solid var(--imsg-card-border);
+  border-radius: 0.75rem;
+  margin-block-end: 0.25rem;
+}
+
+/* ---------- Composer ---------- */
+
+[data-chat-composer-main-surface] {
+  border-radius: 1.375rem !important;
+}
+
+[data-chat-composer-main-surface] [data-chat-composer-surface] {
+  border-radius: 1.375rem;
+}
+
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"],
+[data-slot="composer-host"]::before,
+[data-slot="composer-host"]::after,
+[data-chat-composer-main-surface]::after {
+  border-radius: 1.375rem !important;
+}
+
+[data-slot="composer-host"] {
+  box-shadow: none;
+}
+
+[data-chat-composer-footer-controls] {
+  opacity: 0.6;
+  transition: opacity 150ms ease-out;
+}
+
+[data-chat-composer-footer]:hover [data-chat-composer-footer-controls],
+[data-chat-composer-footer-controls]:focus-within {
+  opacity: 1;
+}
+
+[data-chat-composer-footer] button[type="submit"] {
+  background: var(--imsg-blue);
+  color: #fff;
+}
+
+[data-chat-composer-footer] button[type="submit"]:hover:not(:disabled) {
+  background: var(--imsg-blue-hover);
+  transform: none;
+}
+
+[data-chat-composer-footer] button[type="submit"]:disabled {
+  background: color-mix(in srgb, var(--imsg-blue) 35%, transparent);
+  color: #fff;
+}
