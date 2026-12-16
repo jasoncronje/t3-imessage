@@ -694,7 +694,7 @@ type MessagesTimelineRowContent =
       showAssistantCopyButton: boolean;
       assistantCopyStreaming: boolean;
       revertTurnCount?: number | undefined;
-      /** Another of your messages follows directly, so the two sit closer together. */
+      /** The next row continues this group of bubbles. */
       groupedWithNext?: boolean;
       /** Another of your messages sits directly above, so the joined corners tighten. */
       groupedWithPrevious?: boolean;
@@ -2865,9 +2865,20 @@ export function deriveMessagesTimelineRows(
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
     }
+    const next = result[index + 1];
+    if (
+      row.kind === "message" &&
+      row.message.role === "assistant" &&
+      !row.showAssistantMeta &&
+      next?.kind === "message" &&
+      next.message.role === "assistant" &&
+      row.message.runId === next.message.runId
+    ) {
+      return { ...row, groupedWithNext: true };
+    }
     if (!timelineRowIsOwnUserMessage(row)) return row;
     const previous = result[index - 1];
-    const groupedWithNext = timelineRowIsOwnUserMessage(result[index + 1]);
+    const groupedWithNext = timelineRowIsOwnUserMessage(next);
     const groupedWithPrevious = timelineRowIsOwnUserMessage(previous);
     const continuesSteer =
       groupedWithPrevious && messageIsSteer(row.message) && messageIsSteer(previous.message);

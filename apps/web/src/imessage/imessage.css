@@ -353,202 +353,347 @@ html [data-chat-header][data-chat-header] {
 
 /* ---------- Messages ---------- */
 
+[data-timeline-row-kind="message"],
+[data-timeline-row-kind="sent-message"] {
+  /* The virtual row clips at its inline edges. Leave room for the tail. */
+  padding: 0 6px 0.5rem;
+  --imsg-bubble-width: max(72%, min(26rem, 90%));
+}
+
+[data-message-role="assistant"] > div:first-child {
+  padding: 0;
+}
+
+[data-message-role="assistant"] > div > [data-thread-find-text],
+[data-timeline-row-kind="sent-message"] > div {
+  width: fit-content;
+}
+
+/* Leave the action strip and timestamp on the canvas, outside the bubble. */
+[data-message-role="assistant"] > div > [data-thread-find-text],
+[data-timeline-row-kind="sent-message"] > div,
+[data-message-role="user"] [data-user-message-bubble].bg-message {
+  position: relative;
+  max-width: var(--imsg-bubble-width);
+  min-width: 2.25rem;
+  border-radius: 1.125rem;
+  background: var(--imsg-incoming);
+  color: var(--imsg-incoming-foreground);
+  padding: 0.375rem 0.8125rem;
+}
+
 [data-message-role="user"] [data-user-message-bubble].bg-message {
   --message-surface: var(--imsg-blue);
   --message-foreground: #fff;
   --contrast-message-foreground: #fff;
+  --imsg-rule: rgb(255 255 255 / 42%);
+  --imsg-card: rgb(255 255 255 / 17%);
   background: var(--imsg-blue);
   color: #fff;
-  max-width: 70%;
-  border-radius: 1.125rem;
-  border-bottom-right-radius: 0.3rem;
-  padding: 0.4375rem 0.875rem;
 }
 
-[data-user-message-bubble].bg-message :is(a, .chat-markdown a) {
-  color: #fff;
-  text-decoration: underline;
+/* Draw the curl with the bubble's own paint, including over non-solid canvases. */
+[data-message-role="assistant"] > div > [data-thread-find-text]::after,
+[data-timeline-row-kind="sent-message"] > div::after,
+[data-message-role="user"] [data-user-message-bubble].bg-message::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: -5px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  clip-path: path("M 6 0 C 6 9 5 12 0 16 Q 10 16 16 11 L 16 0 Z");
 }
 
-[data-user-message-bubble].bg-message .chat-markdown :not(pre) > code {
-  background: rgb(255 255 255 / 20%);
-  color: #fff;
+[data-message-role="user"] [data-user-message-bubble].bg-message::after {
+  left: auto;
+  right: -5px;
+  scale: -1 1;
 }
 
-[data-user-message-bubble].bg-message pre,
-[data-user-message-bubble].bg-message .chat-markdown-codeblock {
-  background: rgb(0 0 0 / 18%);
-  color: #fff;
-  border-color: transparent;
+[data-imsg-grouped] {
+  padding-bottom: 0.1875rem;
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child {
-  width: fit-content;
-  max-width: 70%;
-  min-width: 2.5rem;
-  border-radius: 1.125rem;
-  border-bottom-left-radius: 0.3rem;
-  background: var(--imsg-incoming);
-  color: var(--imsg-incoming-foreground);
-  padding: 0.4375rem 0.875rem !important;
+[data-imsg-grouped] :is([data-user-message-bubble], [data-thread-find-text])::after {
+  display: none;
 }
 
-@media (max-width: 640px) {
-  [data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child,
-  [data-message-role="user"] [data-user-message-bubble].bg-message {
-    max-width: 85%;
+[data-message-role="user"] [data-user-message-bubble] + .tabular-nums {
+  margin-top: -0.25rem;
+}
+
+[data-message-role="assistant"] > div > .tabular-nums {
+  margin: 0;
+  padding-inline-start: 0.5rem;
+}
+
+[data-timeline-row-kind] p.tabular-nums {
+  color: var(--imsg-time);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+[data-message-role="user"] p.tabular-nums {
+  order: 1;
+}
+
+[data-message-role="assistant"] > div > .tabular-nums > p {
+  order: -1;
+}
+
+/* Keep timestamps visible at rest without exposing all the hover actions. */
+@media (hover: hover) and (pointer: fine) {
+  [data-message-role="user"] [data-user-message-bubble] ~ .tabular-nums:has(p.tabular-nums),
+  [data-message-role="assistant"] > div > .tabular-nums {
+    opacity: 1;
+  }
+
+  [data-message-role]:not(:hover, :focus-within)
+    :is([data-user-message-bubble] ~ .tabular-nums, [data-thread-find-text] ~ .tabular-nums)
+    button {
+    opacity: 0;
   }
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child .chat-markdown {
+/* ---------- Bubble content ---------- */
+
+:is([data-message-role], [data-timeline-row-kind="sent-message"]) .chat-markdown {
   color: inherit;
+  line-height: 1.4;
 }
 
-/* Code, tables and diffs stay readable as quiet cards inside the grey bubble. */
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown-codeblock,
-[data-timeline-row-kind="message"][data-message-role="assistant"] > div:first-child pre,
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown-table-container {
-  background: var(--background);
-  border: 1px solid var(--imsg-card-border);
-  border-radius: 0.625rem;
+[data-user-message-bubble].bg-message .chat-markdown a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  :not(pre)
-  > code {
-  background: rgb(0 0 0 / 7%);
+[data-message-role] .chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+  margin-block: 0.875em 0.375em;
 }
 
-html.dark
-  [data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  :not(pre)
-  > code {
-  background: rgb(255 255 255 / 10%);
+[data-message-role] .chat-markdown :is(ul, ol) {
+  margin-block: 0.5em;
 }
 
-/* Rules sit on the bubble fill, so they need a tint of the text color, not the page border. */
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  hr {
+[data-message-role] .chat-markdown li + li {
+  margin-top: 0.2em;
+}
+
+[data-message-role] .chat-markdown blockquote {
+  padding: 0.375rem 0.625rem;
+  border-inline-start: 3px solid var(--imsg-rule);
+  border-radius: 0.25rem 0.625rem 0.625rem 0.25rem;
+  background: var(--imsg-card);
+}
+
+[data-message-role] .chat-markdown hr {
   border-color: var(--imsg-rule);
+  margin-block: 0.875rem;
 }
 
-[data-message-role="user"] [data-user-message-bubble] .chat-markdown hr {
-  border-color: rgb(255 255 255 / 35%);
+[data-message-role] .chat-markdown :not(pre) > code {
+  color: inherit;
+  background: var(--imsg-card);
+  border-radius: 0.3125rem;
 }
 
-/* The card is the table's scroll container, so its border is never clipped and its corners
-   round. T3 sets outer cells flush with the prose; inside a card they need padding. */
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown-table-container {
+[data-message-role] .chat-markdown :is(.chat-markdown-codeblock, .chat-markdown-table-container),
+[data-message-role] .chat-markdown > pre {
+  border: 1px solid var(--imsg-card-border);
+  border-radius: 0.6875rem;
+  background: var(--background);
+  color: var(--imsg-incoming-foreground);
+  line-height: 1.45;
+}
+
+[data-message-role] .chat-markdown :is(.chat-markdown-codeblock-header, thead) {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+[data-message-role] .chat-markdown .chat-markdown-codeblock pre {
+  border: 0;
+  background: transparent;
+}
+
+/* Put the frame on the container so the inner table can scroll under its edges. */
+[data-message-role] .chat-markdown-table-container {
   overflow: hidden;
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  :is(th, td):first-child {
-  padding-inline-start: 0.875rem;
+[data-message-role] .chat-markdown :is(th, td):first-child {
+  padding-inline-start: 0.75rem;
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  :is(th, td):last-child {
-  padding-inline-end: 0.875rem;
+[data-message-role] .chat-markdown :is(th, td):last-child {
+  padding-inline-end: 0.75rem;
 }
 
-[data-timeline-row-kind="message"][data-message-role="assistant"]
-  > div:first-child
-  .chat-markdown
-  tbody
-  tr:last-child
-  td {
+[data-message-role] .chat-markdown tbody tr:last-child td {
   border-bottom: 0;
 }
 
-/* Finished tool calls read like Messages' small grey status text: no box, just a quiet line
-   lined up with the text inside the assistant bubbles. */
-:is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"]) > div {
-  max-width: 100%;
-  padding: 0 0.875rem;
-  background: transparent;
+[data-message-role] :is(.chat-markdown, blockquote, li) > :first-child {
+  margin-top: 0;
+}
+
+[data-message-role] :is(.chat-markdown, blockquote, li) > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Activity ---------- */
+
+:is(
+    [data-timeline-row-kind="work"],
+    [data-timeline-row-kind="work-toggle"],
+    [data-timeline-row-kind="turn-fold"],
+    [data-timeline-row-kind="working"]
+  )
+  > div {
+  padding-inline: 0.5rem;
   border: 0;
-  border-radius: 0;
-  box-shadow: none;
+}
+
+:is(
+    [data-timeline-row-kind="work"],
+    [data-timeline-row-kind="work-toggle"],
+    [data-timeline-row-kind="turn-fold"],
+    [data-timeline-row-kind="working"]
+  )
+  .text-sm {
   font-size: 0.75rem;
   color: var(--imsg-time);
 }
 
-/* Live work and thinking look like the incoming typing bubble: a small grey pill with a tail. */
+[data-timeline-row-kind="turn-fold"] > div {
+  padding-block: 0;
+}
+
 :is([data-timeline-row-kind="work-live"], [data-timeline-row-kind="thinking"]) > div {
+  position: relative;
   width: fit-content;
-  max-width: 70%;
-  padding: 0.375rem 0.875rem;
+  max-width: 85%;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.625rem;
   background: var(--imsg-incoming);
-  color: var(--imsg-incoming-foreground);
-  border: 0;
   border-radius: 1.125rem;
-  border-bottom-left-radius: 0.3rem;
-  box-shadow: none;
+}
+
+:is([data-timeline-row-kind="work-live"], [data-timeline-row-kind="thinking"]) .text-sm {
   font-size: 0.8125rem;
+}
+
+[data-timeline-row-kind="thinking"] > div {
+  margin-left: 0.5rem;
+}
+
+[data-timeline-row-kind="thinking"] > div::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: inherit;
+  pointer-events: none;
+  box-shadow: -6px 5px 0 -2px var(--imsg-incoming);
+}
+
+[data-timeline-row-kind="working"] > div > div::before {
+  content: "";
+  align-self: center;
+  flex: none;
+  width: 2.875rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--imsg-time);
+  background:
+    radial-gradient(circle, currentColor 3px, transparent 3.5px) center / 10px 100% no-repeat,
+    radial-gradient(circle, currentColor 3px, transparent 3.5px) left 8px center / 10px 100%
+      no-repeat,
+    radial-gradient(circle, currentColor 3px, transparent 3.5px) right 8px center / 10px 100%
+      no-repeat,
+    var(--imsg-incoming);
 }
 
 /* ---------- Composer ---------- */
 
-[data-chat-composer-main-surface] {
-  border-radius: 1.375rem !important;
-}
-
-[data-chat-composer-main-surface] [data-chat-composer-surface] {
-  border-radius: 1.375rem;
+[data-slot="composer-shell"] {
+  --chat-composer-glass-surface: color-mix(in srgb, var(--background), var(--imsg-incoming) 28%);
+  --chat-composer-outline: var(--imsg-rule);
 }
 
 [data-slot="composer-shell"]::before,
 [data-slot="composer-host"],
 [data-slot="composer-host"]::before,
-[data-slot="composer-host"]::after,
-[data-chat-composer-main-surface]::after {
-  border-radius: 1.375rem !important;
+[data-chat-composer-main-surface],
+[data-chat-composer-surface] {
+  border-radius: 1.875rem;
 }
 
 [data-slot="composer-host"] {
-  box-shadow: none;
+  box-shadow: var(--imsg-shadow);
 }
 
-[data-chat-composer-footer-controls] {
-  opacity: 0.6;
-  transition: opacity 150ms ease-out;
+[data-chat-composer-main-surface]:has(.composer-tiptap:focus) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--imsg-blue) 24%, transparent);
 }
 
-[data-chat-composer-footer]:hover [data-chat-composer-footer-controls],
-[data-chat-composer-footer-controls]:focus-within {
-  opacity: 1;
+[data-chat-composer-body] {
+  padding: 0.625rem 1.125rem 0.25rem;
+}
+
+[data-chat-composer-body] .composer-tiptap {
+  min-height: calc(1lh + 0.5rem);
+  caret-color: var(--imsg-blue);
+}
+
+[data-chat-composer-footer] {
+  padding: 0.125rem 0.625rem 0.4375rem;
+}
+
+[data-chat-composer-footer] button:has(.lucide-paperclip) {
+  border-radius: 50%;
+  color: var(--foreground);
+  background: var(--imsg-glass);
+  box-shadow:
+    var(--imsg-shadow),
+    0 0 0 1px var(--imsg-card-border);
+}
+
+[data-chat-composer-footer] button:has(.lucide-paperclip):hover {
+  background: var(--imsg-card);
 }
 
 [data-chat-composer-footer] button[type="submit"] {
   background: var(--imsg-blue);
-  color: #fff;
+  color: white;
+  transition: background-color 120ms ease-out;
 }
 
-[data-chat-composer-footer] button[type="submit"]:hover:not(:disabled) {
+[data-chat-composer-footer] button[type="submit"] [data-stage-art] {
+  display: none;
+}
+
+[data-chat-composer-footer] button[type="submit"]:hover:enabled {
   background: var(--imsg-blue-hover);
-  transform: none;
+  scale: 1;
 }
 
 [data-chat-composer-footer] button[type="submit"]:disabled {
-  background: color-mix(in srgb, var(--imsg-blue) 35%, transparent);
-  color: #fff;
+  opacity: 1;
+  background: var(--imsg-rule);
+  color: var(--background);
+}
+
+[data-chat-composer-footer] button[type="submit"]:focus-visible {
+  outline: 3px solid var(--imsg-focus);
+  outline-offset: 2px;
 }
 
 /* Quote and citation cards inside a blue bubble: a lighter tint of the bubble with white text,
