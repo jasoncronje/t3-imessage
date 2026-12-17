@@ -62,7 +62,7 @@ import { shouldShowThreadJumpHintsForModifiers } from "../keybindings";
 import { isTerminalFocused, subscribeToTerminalFocusChanges } from "../lib/terminalFocus";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isModelPickerOpen, subscribeToModelPickerVisibility } from "../modelPickerVisibility";
-import { shortcutModifierStore } from "../shortcutModifierState";
+import { shortcutModifierStore, type ShortcutModifierState } from "../shortcutModifierState";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import {
@@ -977,10 +977,10 @@ function createModifierHoldStore(delayMs: number): ClockStore<boolean> {
   };
 }
 
-const threadJumpModifierHold = createModifierHoldStore(THREAD_JUMP_HINT_SHOW_DELAY_MS);
+const sidebarModifierHold = createModifierHoldStore(THREAD_JUMP_HINT_SHOW_DELAY_MS);
 
-function subscribeToThreadJumpHintInputs(listener: () => void): () => void {
-  const unsubscribeHold = threadJumpModifierHold.subscribe(listener);
+function subscribeToSidebarHintInputs(listener: () => void): () => void {
+  const unsubscribeHold = sidebarModifierHold.subscribe(listener);
   // The snapshot reads the modifiers; the hold stays silent when it is true across a change.
   const unsubscribeModifiers = shortcutModifierStore.subscribe(listener);
   const unsubscribeFocus = subscribeToTerminalFocusChanges(listener);
@@ -1000,24 +1000,32 @@ function subscribeToThreadJumpHintInputs(listener: () => void): () => void {
 }
 
 /**
- * Thread jump hints appear once the jump modifier has been held for a moment,
+ * Sidebar hints appear once the modifier has been held for a moment,
  * so a quick shortcut never flashes them, and hide as soon as it is released or
  * the recent threads switcher opens.
  * The snapshot is the visibility itself, so a quick shortcut never re-renders the caller.
  */
+export function useSidebarShortcutHintsVisible(
+  matches: (modifiers: ShortcutModifierState) => boolean,
+): boolean {
+  return React.useSyncExternalStore(
+    subscribeToSidebarHintInputs,
+    () =>
+      sidebarModifierHold.getSnapshot() &&
+      !isRecentThreadSwitcherOpen() &&
+      matches(shortcutModifierStore.getSnapshot()),
+  );
+}
+
 export function useThreadJumpHintsVisible(
   keybindings: ResolvedKeybindingsConfig,
   routeThreadRef: ScopedThreadRef | null,
 ): boolean {
-  return React.useSyncExternalStore(
-    subscribeToThreadJumpHintInputs,
-    () =>
-      threadJumpModifierHold.getSnapshot() &&
-      !isRecentThreadSwitcherOpen() &&
-      shouldShowThreadJumpHintsForModifiers(shortcutModifierStore.getSnapshot(), keybindings, {
-        platform: navigator.platform,
-        context: threadShortcutContext(routeThreadRef),
-      }),
+  return useSidebarShortcutHintsVisible((modifiers) =>
+    shouldShowThreadJumpHintsForModifiers(modifiers, keybindings, {
+      platform: navigator.platform,
+      context: threadShortcutContext(routeThreadRef),
+    }),
   );
 }
 
