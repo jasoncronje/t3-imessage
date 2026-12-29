@@ -19,7 +19,10 @@ import {
   type RunStopPresentation,
 } from "@t3tools/client-runtime/state/thread-execution";
 import { childThreadInputsTitle } from "@t3tools/client-runtime/state/threads";
-import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
+import {
+  commandDisplayText,
+  commandProgramName,
+} from "@t3tools/client-runtime/work-log/command-label";
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, T, Var } from "gt-react";
 import {
@@ -28,6 +31,7 @@ import {
   GitBranchIcon,
   MessageCircleIcon,
   ShieldQuestionIcon,
+  SquareIcon,
   TargetIcon,
   TerminalIcon,
   TriangleAlertIcon,
@@ -43,6 +47,8 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import type { ThreadNowItem } from "./ThreadNow";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Spinner } from "../ui/spinner";
+import { ThreadDetailsControl } from "./ThreadDetailsControl";
 
 export function extensionStatusBannerItem(
   statuses: NonNullable<OrchestrationV2ProviderSession["extensionStatuses"]>,
@@ -286,11 +292,7 @@ function backgroundWorkNowItem(
       kind: task.kind,
       label:
         item?.type === "command_execution" && commandDisplayText(item.input) === task.label ? (
-          <span className="font-mono in-data-[slot=popover-popup]:whitespace-pre-wrap">
-            {task.label}
-          </span>
-        ) : task.label.includes("\n") ? (
-          <span className="in-data-[slot=popover-popup]:whitespace-pre-wrap">{task.label}</span>
+          <span className="font-mono">{task.label}</span>
         ) : (
           task.label
         ),
@@ -305,6 +307,23 @@ function backgroundWorkNowItem(
     .toSorted((left, right) => right.updatedAtMs - left.updatedAtMs)[0];
   const isCommand = (row: (typeof rows)[number]) => row.task.kind !== "subagent";
   const startedAtMs = only?.startedAtMs ?? null;
+  const command = only?.task.kind === "command" ? input.tasks[0]?.command : undefined;
+  const rawCommand =
+    command && commandDisplayText(command) === only?.task.label
+      ? command
+      : only && typeof only.label !== "string"
+        ? only.task.label
+        : undefined;
+  const program =
+    rawCommand &&
+    /(?:^|\s)(?:pdev|vite|(?:vp|npm|pnpm|bun|yarn) (?:run )?dev)(?:\s|$)/u.test(rawCommand)
+      ? resolve(msg("Server"))
+      : rawCommand && commandProgramName(rawCommand);
+  const stopLabel = input.stopping ? (
+    <T>Stopping...</T>
+  ) : (
+    <T context="verb, stops background work">Stop</T>
+  );
   return {
     id: `${forUser ? "user-action" : "background-work"}:${input.threadId}`,
     icon: forUser ? (
@@ -314,6 +333,13 @@ function backgroundWorkNowItem(
     ) : (
       <CircleDashedIcon />
     ),
+    ...(program && !forUser
+      ? {
+          panelTitle: presentation.waiting
+            ? resolve(msg`Waiting · ${{ label: program }}`)
+            : resolve(msg`Running · ${{ label: program }}`),
+        }
+      : {}),
     title: forUser ? (
       <T>Waiting on you</T>
     ) : only && typeof only.label !== "string" && only.task.label !== only.task.kind ? (
@@ -363,16 +389,27 @@ function backgroundWorkNowItem(
           tasks={input.tasks}
           turnItems={input.turnItems}
           onOpenThread={onOpenThread}
-          lineLabel={forUser ? undefined : only?.task.label}
+          lineLabel={forUser || program ? undefined : only?.task.label}
         />
         {input.showStop ? (
-          <InlineButton disabled={input.stopDisabled} onClick={() => void input.onStop()}>
+          <SharedTooltipTrigger
+            label={stopLabel}
+            render={
+              <ThreadDetailsControl
+                part="icon"
+                tone="destructive"
+                disabled={input.stopDisabled}
+                onClick={() => void input.onStop()}
+              />
+            }
+          >
+            <span className="sr-only">{stopLabel}</span>
             {input.stopping ? (
-              <T>Stopping...</T>
+              <Spinner aria-hidden size="xs" />
             ) : (
-              <T context="verb, stops background work">Stop</T>
+              <SquareIcon aria-hidden className="size-3 fill-current" />
             )}
-          </InlineButton>
+          </SharedTooltipTrigger>
         ) : null}
       </>
     ),

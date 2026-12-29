@@ -24,6 +24,7 @@ export const MAX_STASH_ENTRY_ATTACHMENT_CHARS = 2_700_000;
 
 const StashEntrySchema = Schema.Struct({
   id: Schema.String,
+  threadKey: Schema.optionalKey(Schema.String),
   createdAt: Schema.String,
   prompt: Schema.String,
   attachments: Schema.Array(PersistedComposerImageAttachment),
@@ -191,7 +192,10 @@ export const usePromptStashStore = create<PromptStashStoreState>()((set, get) =>
   stashEntry: (entry) => {
     const currentEntries = latestEntries(get().entries);
     // Never discard a stashed prompt to make room; the user decides what to remove.
-    if (currentEntries.length >= MAX_STASH_ENTRIES) {
+    if (
+      currentEntries.filter((item) => item.threadKey === entry.threadKey).length >=
+      MAX_STASH_ENTRIES
+    ) {
       return { full: true, written: false, durable: false };
     }
     const nextEntries = [entry, ...currentEntries];

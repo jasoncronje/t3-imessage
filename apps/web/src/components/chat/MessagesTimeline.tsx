@@ -2173,6 +2173,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       )}
       data-timeline-row-id={row.id}
       data-timeline-row-kind={row.kind}
+      data-imsg-history={row.expandedHistory}
       data-imsg-grouped={row.kind === "message" && row.groupedWithNext ? "" : undefined}
       data-message-id={
         row.kind === "message" || row.kind === "assistant-meta" ? row.message.id : undefined
@@ -2389,8 +2390,9 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
 
   return (
     <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
-      <div className="relative flex items-center gap-1">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 [&>button]:col-start-2 [&>button]:min-h-8 [&>button]:font-medium">
         <WorkDisclosure
+          showClock
           expanded={row.expanded}
           loading={loading}
           onToggle={toggle}
@@ -2400,7 +2402,7 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}
-          className="ms-auto"
+          className="col-start-3 min-w-0 justify-self-end truncate"
         />
       </div>
       {loading ? <WorkHistorySkeleton /> : null}

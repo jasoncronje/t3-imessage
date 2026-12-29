@@ -9277,7 +9277,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9286,7 +9290,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9295,7 +9303,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9304,7 +9316,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -10691,81 +10707,13 @@
   "44efb3045fac788d": "Anuluj pobieranie",
   "f0b5887a12663c84": "Naciśnij mikrofon, aby zacząć dyktować.",
   "f2b995a78c426a3c": ["Odłożone prompty: ", ["count"], ". Otwórz schowek."],
+  "9b180e842a889d07": "Automatyczna wysyłka",
   "fdef2f64c0315320": "Schowek",
   "d016468aeddc1f00": "(puste)",
-  "2554f7aab4b81424": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["(", ["count"], " załączniki)"],
-        "many": ["(", ["count"], " załączników)"],
-        "one": ["(", ["count"], " załącznik)"],
-        "other": ["(", ["count"], " załączników)"]
-      }
-    ]
-  ],
-  "ca1df429780f88fb": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["(", ["count"], " pliki)"],
-        "many": ["(", ["count"], " plików)"],
-        "one": ["(", ["count"], " plik)"],
-        "other": ["(", ["count"], " plików)"]
-      }
-    ]
-  ],
-  "960a04f090f4290b": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["(", ["count"], " obrazy)"],
-        "many": ["(", ["count"], " obrazów)"],
-        "one": ["(", ["count"], " obraz)"],
-        "other": ["(", ["count"], " obrazów)"]
-      }
-    ]
-  ],
   "0a4cf0287cf73528": "Zamknij schowek",
   "3c51ba8c9b444cd9": "Odłożone prompty",
   "8fcbb4ede44956b3": ["Przywróć odłożony prompt: ", ["snippet"]],
-  "8f629b89edf71eeb": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["zapisywanie ", ["count"], " obrazów…"],
-        "many": ["zapisywanie ", ["count"], " obrazów…"],
-        "one": ["zapisywanie ", ["count"], " obrazu…"],
-        "other": ["zapisywanie ", ["count"], " obrazów…"]
-      }
-    ]
-  ],
-  "22af3201c266f61c": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["upuszczono ", ["count"], " obrazy"],
-        "many": ["upuszczono ", ["count"], " obrazów"],
-        "one": ["upuszczono ", ["count"], " obraz"],
-        "other": ["upuszczono ", ["count"], " obrazów"]
-      }
-    ]
-  ],
   "2835d616ab00b6b4": "Usuń odłożony prompt",
-  "ce0cbeabf2f6e711": "Nic jeszcze nie odłożono.",
-  "5a5592b3c14b2ce4": [
-    "Naciśnij ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " z promptem w kompozytorze, aby go odłożyć."
-  ],
   "07937f191225f79b": [
     [
       "count",
@@ -14731,7 +14679,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16577,7 +16535,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17352,7 +17317,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -22965,7 +22935,6 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -24817,6 +24786,7 @@
   "dad537d19fd2b20d": [["free"], " wolne z ", ["total"]],
   "5e392fe6184a9cfd": ["Zajęto ", ["percent"], "%"],
   "41301931ddd142c7": ["Zajęto ", ["used"], " z ", ["total"], ", ", ["free"], " wolne"],
+  "a3a757da09429992": "Praca w tle",
   "8c4d63afc3ec27fc": "Mało miejsca na dysku",
   "efe351f7ec99eea8": "Nie udało się odczytać tej odpowiedzi.",
   "15dd6ee655517763": "Nie udało się wznowić mowy.",
@@ -25264,5 +25234,7 @@
         "stopped": "Zatrzymano przeszukiwanie narzędzi T3"
       }
     ]
-  ]
+  ],
+  "1b610e699ba6a430": "Nic jeszcze nie odłożono.",
+  "481179e80ed20810": ["Odłożone wiadomości: ", ["count"]]
 }

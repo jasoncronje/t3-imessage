@@ -329,9 +329,8 @@ interface GroupedOrderRow {
 function groupMemberKeys<T extends GroupedOrderRow>(
   threads: readonly T[],
   context: readonly T[],
-  /** `formedAt` is set for a group's first member: when its second member was created. */
-  ownKey: (thread: T, formedAt?: number) => string | null,
-  firstKey: (thread: T, formedAt: number) => string | null = ownKey,
+  ownKey: (thread: T) => string | null,
+  firstKey: (thread: T) => string | null = ownKey,
   ownKeyAt: (thread: T) => number = () => -Infinity,
 ): Map<T, string | null> {
   const keys = new Map<T, string | null>();
@@ -362,12 +361,11 @@ function groupMemberKeys<T extends GroupedOrderRow>(
         (left.environmentId ?? "").localeCompare(right.environmentId ?? ""),
     );
     const first = members[0]!;
-    const formedAt = members.length > 1 ? createdAt(members[1]!) : Number.POSITIVE_INFINITY;
     const own = members.flatMap((thread) => {
-      const key = thread === first ? ownKey(thread, formedAt) : ownKey(thread);
+      const key = ownKey(thread);
       return key === null ? [] : [{ thread, key, at: ownKeyAt(thread) }];
     });
-    const firstPlace = firstKey(first, formedAt);
+    const firstPlace = firstKey(first);
     let floor = own.some((row) => row.thread === first)
       ? own.reduce((min, row) => (row.key < min ? row.key : min), firstPlace!)
       : firstPlace;
@@ -425,10 +423,8 @@ type ActiveOrderRow = GroupedOrderRow & {
 export interface ActiveOrder<T> {
   /** The sort key of an ungrouped thread. */
   readonly key: (thread: T) => string;
-  /** The place a user gave this thread, or null when none still holds at `since`. */
-  readonly arrangedKey: (thread: T, since: number) => string | null;
-  /** When a group's first thread last returned, as seen when its group formed at `formedAt`. */
-  readonly originAt?: (thread: T, formedAt: number) => number;
+  /** The place a user gave this thread, or null if that move no longer holds. */
+  readonly arrangedKey: (thread: T) => string | null;
 }
 
 const ACTIVE_ORDER: ActiveOrder<ActiveOrderRow> = {
@@ -436,31 +432,25 @@ const ACTIVE_ORDER: ActiveOrder<ActiveOrderRow> = {
   arrangedKey: (thread) => thread.activeOrderKey ?? null,
 };
 
-/**
- * Sort keys for the Active section. A group sits at its first thread's place and does not follow
- * its members' runs, or move when a member joins. Drop and move planners read these keys so that
- * they match the listed order. `context` adds the visible threads of other sections, so a member
- * that settles or snoozes still holds the group's place.
- */
+/** Display and drag planning share the same group positions and member keys. */
 export function activeSortKeys<T extends ActiveOrderRow>(
   threads: readonly T[],
   order: ActiveOrder<T> = ACTIVE_ORDER,
   context: readonly T[] = threads,
 ): Map<T, string> {
-  // A first thread's return before its group formed supersedes a move saved before that return.
-  const placedAt = (thread: T, formedAt?: number) =>
-    Math.max(
-      activeThreadAnchorTimestampMs(thread),
-      formedAt === undefined ? 0 : (order.originAt?.(thread, formedAt) ?? 0),
-    );
-  const arranged = (thread: T, formedAt?: number) =>
-    order.arrangedKey(thread, placedAt(thread, formedAt));
+  // Keep the member order stable while the most recent visible member moves the block.
+  const groupKeys = new Map<string, string>();
+  for (const thread of threads) {
+    if (!thread.group) continue;
+    const key = order.key(thread);
+    const current = groupKeys.get(thread.group.id);
+    if (current === undefined || key < current) groupKeys.set(thread.group.id, key);
+  }
   const memberKeys = groupMemberKeys(
     threads,
     context,
-    arranged,
-    (thread, formedAt) =>
-      arranged(thread, formedAt) ?? activeOrderKeyAt(placedAt(thread, formedAt)),
+    order.arrangedKey,
+    (thread) => order.arrangedKey(thread) ?? groupKeys.get(thread.group!.id)!,
     // A key saved without a time came from before stamps; treat it as older than every member.
     (thread) => toSortableTimestamp(thread.activeOrderAt ?? undefined) ?? -Infinity,
   );

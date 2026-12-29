@@ -103,6 +103,7 @@ export const THREAD_DETAILS_BLOCKS = [
     group: null,
     label: msg({ context: "thread details item: running dev servers" })`Servers`,
   },
+  { id: "backgroundWork", group: null, label: msg("Background work") },
   { id: "automations", group: null, label: msg("Automations") },
   { id: "relationships", group: null, label: msg("Lineage and side chats") },
   { id: "tasks", group: null, label: msg("Agent tasks") },

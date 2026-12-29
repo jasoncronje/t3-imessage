@@ -167,6 +167,11 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  resolveComposerDispatchMode,
+  type ComposerDispatchMode,
+} from "@t3tools/client-runtime/state/composer-dispatch";
+
 import { BackgroundThreadContext } from "./chat/backgroundThread";
 import { WorkspaceMutationIdContext } from "./chat/ChatMarkdownMedia";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -2166,6 +2171,8 @@ export default function ChatView(props: ChatViewProps) {
           providerSubagentModels,
           reportedModelSelection,
         );
+  const [modelControlsHost, setModelControlsHost] = useState<HTMLDivElement | null>(null);
+  const showModelControlsBelow = !isMobileViewport;
   const showComposerContextStrip =
     !embedded &&
     shouldShowComposerContextStrip({
@@ -2275,7 +2282,7 @@ export default function ChatView(props: ChatViewProps) {
     scheduleComposerFocusStable();
   };
   const insertArtifactTemplateStable = useStableCallback(insertArtifactTemplate);
-  const sendAppMessage = async (text: string) => {
+  const sendThreadText = async (text: string, dispatchMode: ComposerDispatchMode) => {
     if (!isServerThread || activeThreadId === null) {
       throw new Error(gt`Messages from apps need a started thread.`);
     }
@@ -2286,7 +2293,7 @@ export default function ChatView(props: ChatViewProps) {
         message: { messageId: newMessageId(), role: "user", text, attachments: [] },
         runtimeMode,
         interactionMode: DEFAULT_INTERACTION_MODE,
-        dispatchMode: "queue",
+        dispatchMode,
       },
     });
     if (result._tag === "Failure") {
@@ -2294,7 +2301,14 @@ export default function ChatView(props: ChatViewProps) {
       throw error instanceof Error ? error : new Error(gt`Could not send the app's message.`);
     }
   };
-  const sendAppMessageStable = useStableCallback(sendAppMessage);
+  const sendAppMessageStable = useStableCallback((text: string) => sendThreadText(text, "queue"));
+  const stashMode = resolveComposerDispatchMode({
+    running: phase === "running" || phase === "connecting",
+    alternateModifier: false,
+    activeTurnDefault: settings.followUpBehavior,
+    canSteer,
+  });
+  const sendStash = useStableCallback((text: string) => sendThreadText(text, stashMode));
   const queuedRunsControlRef = useRef<QueuedRunsControlHandle>(null);
   const steerNextQueuedMessage = (repeat = false) =>
     routeKind !== "draft" && queuedRunsControlRef.current?.steerNext(repeat) === true;
@@ -3783,7 +3797,8 @@ export default function ChatView(props: ChatViewProps) {
   ]);
 
   const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
-  const hasThreadNow = attentionNow !== null || workNow !== null || goalNow !== null;
+  const timelineWork = embedded ? workNow : null;
+  const hasThreadNow = attentionNow !== null || timelineWork !== null || goalNow !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
   // The queue control is mounted for every server thread but joins the footer only while it shows
   // something, by its own rule: an optimistic message stops counting once the server has it.
@@ -3794,6 +3809,20 @@ export default function ChatView(props: ChatViewProps) {
         message.inputIntent === "queued_turn" &&
         !serverProjection?.messages.some((committed) => committed.id === message.id),
     );
+  const stashRun =
+    serverLatestRun && !hasQueuedTurns
+      ? {
+          id: serverLatestRun.runId,
+          status:
+            serverLatestRun.status === "completed" && latestRunSettled && phase === "ready"
+              ? ("completed" as const)
+              : serverLatestRun.status === "running" ||
+                  serverLatestRun.status === "waiting" ||
+                  serverLatestRun.status === "starting"
+                ? ("running" as const)
+                : ("settling" as const),
+        }
+      : null;
   const scrollToEndSummary =
     [
       childInputNow?.waitingLabel ?? null,
@@ -3829,7 +3858,12 @@ export default function ChatView(props: ChatViewProps) {
             />
           </div>
         )}
-        <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
+        <ThreadNow
+          key={routeThreadKey}
+          attention={attentionNow}
+          work={timelineWork}
+          goal={goalNow}
+        />
         {threadStatusLine}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
           <GuestPendingMessages
@@ -4030,6 +4064,9 @@ export default function ChatView(props: ChatViewProps) {
         )}
         data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
         data-chat-column
+        data-details-card-inline={
+          threadPanelInlineOpen && threadPanelPresentation === "inline" ? "" : undefined
+        }
         style={
           {
             "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
@@ -4316,7 +4353,9 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell
+                        contextRow={showComposerContextStrip || showModelControlsBelow}
+                      >
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4348,6 +4387,9 @@ export default function ChatView(props: ChatViewProps) {
                             ) : null}
                             {!composerMounted ? null : (
                               <ChatComposer
+                                modelControlsHost={
+                                  showModelControlsBelow ? modelControlsHost : null
+                                }
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
@@ -4365,6 +4407,11 @@ export default function ChatView(props: ChatViewProps) {
                                 maxFileAttachmentBytes={maxFileAttachmentBytes}
                                 routeKind={routeKind}
                                 routeThreadRef={routeThreadRef}
+                                stashMode={stashMode}
+                                stashRun={isServerThread ? stashRun : undefined}
+                                onSendStash={
+                                  isServerThread && !activeEnvironmentUnavailable ? sendStash : null
+                                }
                                 draftId={draftId}
                                 activeThreadId={activeThreadId}
                                 activeThread={activeThread}
@@ -4521,6 +4568,13 @@ export default function ChatView(props: ChatViewProps) {
                             )}
                           </div>
                         </ComposerSurface.Host>
+                        {showModelControlsBelow && (
+                          <div
+                            ref={setModelControlsHost}
+                            inert={queuedRunEdit.isSaving}
+                            className="relative flex min-w-0 px-2 pt-1"
+                          />
+                        )}
                         <div className="min-h-0">
                           <div
                             data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
@@ -4702,6 +4756,7 @@ export default function ChatView(props: ChatViewProps) {
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: activeContextWindow,
                   }}
+                  work={workNow}
                   taskList={detailsTaskList}
                 />
 

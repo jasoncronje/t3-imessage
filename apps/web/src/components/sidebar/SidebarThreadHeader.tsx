@@ -61,8 +61,11 @@ export function SidebarThreadHeader({
     : gt`New thread`;
 
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+    <div className="isolate flex items-center gap-1.5">
+      <div
+        data-imsg-search-field=""
+        className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+      >
         <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <SidebarInput
           ref={searchInputRef}
@@ -92,7 +95,7 @@ export function SidebarThreadHeader({
                 <Button size="icon-micro" variant="ghost-muted" aria-label={gt`Recent searches`} />
               }
             >
-              <HistoryIcon className="size-3" />
+              <HistoryIcon className="size-4" />
             </MenuTrigger>
             <MenuPopup align="end" finalFocus={searchInputRef}>
               {history.queries.map((query) => (
@@ -128,7 +131,7 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
+      <div data-imsg-toolbar="" className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
           label={gt`New thread`}
@@ -149,7 +152,7 @@ export function SidebarThreadHeader({
           disabled={newThreadDisabled}
           onClick={onNewThread}
         >
-          <SquarePenIcon />
+          <SquarePenIcon className="size-4" />
         </SidebarHeaderIconButton>
       </div>
     </div>

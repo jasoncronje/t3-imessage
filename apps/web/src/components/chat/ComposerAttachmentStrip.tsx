@@ -10,12 +10,14 @@ import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import {
+  BookmarkIcon,
   CircleAlertIcon,
   FileIcon,
   FolderIcon,
   ImageIcon,
-  PaperclipIcon,
   PlayIcon,
+  PlusIcon,
+  SlashIcon,
   XIcon,
 } from "lucide-react";
 import { type ComponentProps, type Ref, useLayoutEffect, useRef } from "react";
@@ -48,7 +50,7 @@ import { InlineAudioPreview } from "../files/InlineAudioPreview";
 import { AttachmentImage } from "../media/AttachmentImage";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { ComposerImageThumbnail } from "./ComposerImageThumbnail";
 import { isQueuedFileAttachment } from "./queuedMessageEdit";
 import { fileFitsUploadLimit } from "./composerAttachmentFiles";
@@ -805,37 +807,18 @@ export function ComposerAttachInput({
 export function ComposerAttachButton({
   onOpenPicker,
   onPickFolder,
+  onCommands,
+  onStash,
+  onShowStash,
 }: {
   readonly onOpenPicker: () => void;
-  /** Present when a folder can be attached; the button then opens a Files / Folder menu. */
   readonly onPickFolder?: (() => void) | undefined;
+  readonly onCommands?: (() => void) | undefined;
+  readonly onStash?: (() => void) | undefined;
+  readonly onShowStash?: (() => void) | undefined;
 }) {
   const gt = useGT();
-  // The clip's weight sits in its upper loop; 1px down reads as centered on the row.
-  const icon = <PaperclipIcon className="translate-y-px" />;
-  if (onPickFolder === undefined) {
-    return (
-      <SharedTooltipTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={onOpenPicker}
-            aria-label={gt`Attach files`}
-          />
-        }
-        label={
-          <>
-            <T>Attach files</T>
-          </>
-        }
-      >
-        {icon}
-      </SharedTooltipTrigger>
-    );
-  }
+  const label = onPickFolder ? gt`Attach files or a folder` : gt`Attach files`;
   return (
     <Menu>
       <SharedTooltipTrigger
@@ -846,28 +829,46 @@ export function ComposerAttachButton({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={gt`Attach files or a folder`}
+                data-composer-add=""
+                aria-label={label}
               />
             }
           />
         }
-        label={
-          <>
-            <T>Attach files or a folder</T>
-          </>
-        }
+        label={onPickFolder ? <T>Attach files or a folder</T> : <T>Attach files</T>}
       >
-        {icon}
+        <PlusIcon />
       </SharedTooltipTrigger>
-      <MenuPopup align="start" {...composerFloatingLayerProps}>
+      <MenuPopup align="start" side="top" {...composerFloatingLayerProps}>
         <MenuItem onClick={onOpenPicker}>
           <FileIcon />
           <T context="attach menu item, opens a file picker">Files…</T>
         </MenuItem>
-        <MenuItem onClick={onPickFolder}>
-          <FolderIcon />
-          <T context="attach menu item, opens a folder picker">Folder…</T>
-        </MenuItem>
+        {onPickFolder && (
+          <MenuItem onClick={onPickFolder}>
+            <FolderIcon />
+            <T context="attach menu item, opens a folder picker">Folder…</T>
+          </MenuItem>
+        )}
+        {(onCommands || onStash || onShowStash) && <MenuSeparator />}
+        {onCommands && (
+          <MenuItem onClick={onCommands}>
+            <SlashIcon />
+            {gt`Commands`}
+          </MenuItem>
+        )}
+        {onStash && (
+          <MenuItem onClick={onStash}>
+            <BookmarkIcon />
+            {gt({ context: "noun, saved prompts set aside for later" })`Stash`}
+          </MenuItem>
+        )}
+        {onShowStash && (
+          <MenuItem onClick={onShowStash}>
+            <BookmarkIcon />
+            {gt`Stashed prompts`}
+          </MenuItem>
+        )}
       </MenuPopup>
     </Menu>
   );

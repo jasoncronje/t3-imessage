@@ -238,7 +238,30 @@ export function ThreadDetailsUsage({
                     )}
                   >
                     {summary.map(({ key, reading: { window, displayed, tone } }) => (
-                      <span key={key} className={limitValueColor(tone)}>
+                      <span
+                        key={key}
+                        className={cn("inline-flex items-center gap-1.5", limitValueColor(tone))}
+                      >
+                        {weekly && (
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            className="size-4 -rotate-90"
+                            strokeWidth="2.5"
+                          >
+                            <circle cx="10" cy="10" r="8" opacity="0.18" />
+                            <circle
+                              cx="10"
+                              cy="10"
+                              r="8"
+                              pathLength="100"
+                              strokeDasharray={`${displayed} 100`}
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        )}
                         {!weekly && <span className="sr-only">{window.label} </span>}
                         {displayed}%
                       </span>

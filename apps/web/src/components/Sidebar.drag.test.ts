@@ -379,7 +379,6 @@ describe("sidebar drag projection", () => {
       const items = [
         pinnedHeader,
         divider,
-        // Groups list above ungrouped threads in Active.
         ...(section === "active" ? collapsed : []),
         thread("a1", "active"),
         thread("a2", "active"),

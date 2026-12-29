@@ -15,6 +15,7 @@ import {
 } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { T, useGT, useMessages, msg } from "gt-react";
+import { InfoIcon } from "lucide-react";
 import { useId, useState, type ComponentProps } from "react";
 
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
@@ -25,6 +26,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { InlineButton } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { TooltipScrollDismissArea } from "../ui/tooltip";
 import { BackgroundWorkStatus } from "./AgentElapsed";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
@@ -202,18 +204,26 @@ export function BackgroundWorkDetails(props: {
   }
   const repeatsLine =
     !!only && !only.addsToLine && (!only.outputItemId || only.outputItemId !== outputSeenFor);
+  const detailsLabel = <T>Details</T>;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        // Opening a dialog that only repeats the line is noise, unless the line is cut off.
+      <SharedTooltipTrigger
+        label={detailsLabel}
         render={
-          <InlineButton
-            className={repeatsLine ? "hidden in-data-text-cut-off:inline-flex" : undefined}
+          <DialogTrigger
+            render={
+              <ThreadDetailsControl
+                part="icon"
+                tone="muted"
+                className={repeatsLine ? "hidden in-data-text-cut-off:inline-flex" : undefined}
+              />
+            }
           />
         }
       >
-        <T>Details</T>
-      </DialogTrigger>
+        <span className="sr-only">{detailsLabel}</span>
+        <InfoIcon aria-hidden />
+      </SharedTooltipTrigger>
       <DialogPopup className="max-h-[calc(100dvh-4rem)] max-w-2xl">
         <div className="flex min-h-13 shrink-0 items-center ps-6 pe-12">
           <DialogTitle>

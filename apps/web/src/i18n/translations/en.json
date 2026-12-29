@@ -8242,7 +8242,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8251,7 +8255,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -9552,71 +9560,13 @@
   "44efb3045fac788d": "Cancel download",
   "f0b5887a12663c84": "Press the microphone to start dictating.",
   "f2b995a78c426a3c": ["Stashed prompts: ", ["count"], ". Open stash."],
+  "9b180e842a889d07": "Auto-send",
   "fdef2f64c0315320": "Stash",
   "d016468aeddc1f00": "(empty)",
-  "2554f7aab4b81424": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " attachment)"],
-        "other": ["(", ["count"], " attachments)"]
-      }
-    ]
-  ],
-  "ca1df429780f88fb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " file)"],
-        "other": ["(", ["count"], " files)"]
-      }
-    ]
-  ],
-  "960a04f090f4290b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " image)"],
-        "other": ["(", ["count"], " images)"]
-      }
-    ]
-  ],
   "0a4cf0287cf73528": "Close stash",
   "3c51ba8c9b444cd9": "Stashed prompts",
   "8fcbb4ede44956b3": ["Restore stashed prompt: ", ["snippet"]],
-  "8f629b89edf71eeb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["saving ", ["count"], " image…"],
-        "other": ["saving ", ["count"], " images…"]
-      }
-    ]
-  ],
-  "22af3201c266f61c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " image dropped"],
-        "other": [["count"], " images dropped"]
-      }
-    ]
-  ],
   "2835d616ab00b6b4": "Delete stashed prompt",
-  "ce0cbeabf2f6e711": "Nothing stashed yet.",
-  "5a5592b3c14b2ce4": [
-    "Press ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " with a prompt in the composer to stash it."
-  ],
   "07937f191225f79b": [
     [
       "count",
@@ -13378,7 +13328,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15051,7 +15011,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15083,10 +15050,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15773,7 +15754,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -21135,7 +21125,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22838,6 +22827,7 @@
   "dad537d19fd2b20d": [["free"], " free of ", ["total"]],
   "5e392fe6184a9cfd": [["percent"], "% used"],
   "41301931ddd142c7": [["used"], " of ", ["total"], " used, ", ["free"], " free"],
+  "a3a757da09429992": "Background work",
   "8c4d63afc3ec27fc": "Running low on disk space",
   "efe351f7ec99eea8": "Could not read this response.",
   "15dd6ee655517763": "Could not resume speech.",
@@ -23271,5 +23261,7 @@
         "stopped": "Stopped searching T3 tools"
       }
     ]
-  ]
+  ],
+  "1b610e699ba6a430": "Nothing stashed yet.",
+  "481179e80ed20810": ["Stashed messages: ", ["count"]]
 }

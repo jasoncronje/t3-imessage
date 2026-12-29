@@ -702,10 +702,34 @@ describe("sidebar thread click", () => {
 });
 
 describe("sidebar settled pagination", () => {
+  function scrollNearEnd(button: Element) {
+    const viewport = button.closest<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    viewport.style.height = "360px";
+    viewport.style.overflowY = "auto";
+    viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight - 120;
+  }
+
+  function preserveFilters() {
+    const stack = new DisposableStack();
+    for (const key of [
+      "t3code:imessage:sidebar-filter",
+      "t3code:sidebar:working-expanded",
+      "t3code:sidebar:snoozed-expanded",
+      "t3code:sidebar:settled-expanded",
+    ]) {
+      const previous = localStorage.getItem(key);
+      stack.defer(() =>
+        previous === null ? localStorage.removeItem(key) : localStorage.setItem(key, previous),
+      );
+    }
+    return stack;
+  }
+
   it("retries a failed page without revealing another one", async () => {
     // Threads below `loaded` are listed; a page past them fails while `failing` is set.
     let loaded = 0;
     let failing = false;
+    using _filters = preserveFilters();
     const originalShelf = vi.mocked(shelfHooks.useOlderSettledShelf).getMockImplementation()!;
     using _shelf = vi.spyOn(shelfHooks, "useOlderSettledShelf").mockImplementation((input) => {
       const [, setVersion] = useState(0);
@@ -722,7 +746,7 @@ describe("sidebar settled pagination", () => {
       };
     });
     const activeProject = project("active");
-    const threads = Array.from({ length: 70 }, (_, index) =>
+    const threads = Array.from({ length: 90 }, (_, index) =>
       makeThreadFixture({
         environmentId: activeProject.environmentId,
         projectId: activeProject.id,
@@ -750,10 +774,8 @@ describe("sidebar settled pagination", () => {
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </SidebarProvider>,
     );
-    const shelf = screen.container.querySelector<HTMLElement>(
-      '[data-sidebar-row="shelf:settled"]',
-    )!;
-    if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
+    const tab = screen.container.querySelector<HTMLButtonElement>('[data-imsg-filter="settled"]')!;
+    await act(() => tab.click());
     const settledRows = () =>
       screen.container.querySelectorAll(
         '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
@@ -765,19 +787,20 @@ describe("sidebar settled pagination", () => {
     const moreButton = screen.getByRole("button", { name: /^Show \d+ more$/ });
 
     await expect.element(moreButton).toBeInTheDocument();
-    expect(settledRows()).toBe(10);
+    expect(settledRows()).toBe(50);
 
     failing = true;
-    await act(() => (moreButton.element() as HTMLButtonElement).click());
+    scrollNearEnd(moreButton.element());
     await expect.element(retryButton).toBeInTheDocument();
-    expect(settledRows()).toBe(10);
+    expect(settledRows()).toBe(50);
     await act(() => (retryButton.element() as HTMLButtonElement).click());
     await expect.element(moreButton).toBeInTheDocument();
-    expect(settledRows()).toBe(35);
+    expect(settledRows()).toBe(75);
   });
 
   // regression: #55393 one offline environment's failed page blocked revealing rows other environments already loaded
   it("reveals loaded rows while another environment's page has failed", async () => {
+    using _filters = preserveFilters();
     const originalShelf = vi.mocked(shelfHooks.useOlderSettledShelf).getMockImplementation()!;
     using _shelf = vi.spyOn(shelfHooks, "useOlderSettledShelf").mockImplementation((input) => ({
       ...originalShelf(input),
@@ -786,7 +809,7 @@ describe("sidebar settled pagination", () => {
       retry: () => {},
     }));
     const activeProject = project("active");
-    const threads = Array.from({ length: 70 }, (_, index) =>
+    const threads = Array.from({ length: 90 }, (_, index) =>
       makeThreadFixture({
         environmentId: activeProject.environmentId,
         projectId: activeProject.id,
@@ -814,10 +837,8 @@ describe("sidebar settled pagination", () => {
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </SidebarProvider>,
     );
-    const shelf = screen.container.querySelector<HTMLElement>(
-      '[data-sidebar-row="shelf:settled"]',
-    )!;
-    if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
+    const tab = screen.container.querySelector<HTMLButtonElement>('[data-imsg-filter="settled"]')!;
+    await act(() => tab.click());
     const settledRows = () =>
       screen.container.querySelectorAll(
         '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
@@ -825,11 +846,13 @@ describe("sidebar settled pagination", () => {
     const more = () =>
       screen.container.querySelector<HTMLButtonElement>('[data-sidebar-row="settled:more"]')!;
     await expect.poll(() => more()).not.toBeNull();
-    expect(settledRows()).toBe(10);
+    expect(settledRows()).toBe(50);
 
-    await act(() => more().click());
-
-    await expect.poll(settledRows).toBe(35);
+    scrollNearEnd(more());
+    await expect.poll(settledRows).toBe(75);
+    scrollNearEnd(more());
+    await expect.poll(settledRows).toBe(90);
+    await expect.poll(more).toBeNull();
   });
 });
 

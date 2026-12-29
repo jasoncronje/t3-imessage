@@ -28,6 +28,21 @@ import {
 
 type Block = (typeof THREAD_DETAILS_BLOCKS)[number];
 
+function sectionKey(block: Block) {
+  switch (block.id) {
+    case "servers":
+    case "backgroundWork":
+    case "automations":
+      return "activity";
+    case "usage":
+    case "context":
+    case "machineLoad":
+      return "resources";
+    default:
+      return block.group ?? block.id;
+  }
+}
+
 // A new items array re-renders every grip through the sortable context, and the card renders
 // often, so each list of ids is reused while it stays the same.
 const idsByKey = new Map<string, string[]>();
@@ -44,7 +59,6 @@ function sameIdsAsBefore(ids: string[]) {
 export function ThreadDetailsBlocks(props: {
   readonly order: ReadonlyArray<ThreadDetailsBlockId>;
   readonly blocks: Readonly<Record<ThreadDetailsBlockId, ReactNode>>;
-  readonly density: "full" | "compact" | "essential";
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -63,7 +77,7 @@ export function ThreadDetailsBlocks(props: {
   const runs: Block[][] = [];
   for (const block of shown) {
     const last = runs.at(-1);
-    if (last && block.group !== null && last[0]!.group === block.group) last.push(block);
+    if (last && sectionKey(last[0]!) === sectionKey(block)) last.push(block);
     else runs.push([block]);
   }
   // A block that renders nothing is hidden by CSS. Left in the list, its zero-size box throws
@@ -143,7 +157,7 @@ export function ThreadDetailsBlocks(props: {
         // shifting blocks across sections cannot show. A line marks where the block lands.
         strategy={() => null}
       >
-        <div ref={listRef} className="contents">
+        <div ref={listRef} className="flex flex-col gap-2 p-2">
           {runs.map((run, index) => {
             const group = run[0]!.group;
             const rows = run.map((block) => (
@@ -170,13 +184,8 @@ export function ThreadDetailsBlocks(props: {
                     ? run[0]!.id
                     : `${group}-${runs.slice(0, index).filter((other) => other[0]!.group === group).length}`
                 }
-                data-thread-details-unit
-                // A unit hides when its blocks render nothing; a divider follows only a unit that shows.
-                className={cn(
-                  "not-has-[[data-thread-details-block]:not(:empty)]:hidden",
-                  (group !== "versionControl" || props.density === "full") &&
-                    "border-border/65 [[data-thread-details-unit]:has([data-thread-details-block]:not(:empty))~&]:border-t",
-                )}
+                data-thread-details-unit={sectionKey(run[0]!)}
+                className="rounded-xl not-has-[[data-thread-details-block]:not(:empty)]:hidden"
               >
                 {group === null ? (
                   rows

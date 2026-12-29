@@ -9801,71 +9801,13 @@
   "44efb3045fac788d": "Download abbrechen",
   "f0b5887a12663c84": "Drücke das Mikrofon, um das Diktat zu starten.",
   "f2b995a78c426a3c": ["Abgelegte Prompts: ", ["count"], ". Ablage öffnen."],
+  "9b180e842a889d07": "Automatisch senden",
   "fdef2f64c0315320": "Ablage",
   "d016468aeddc1f00": "(leer)",
-  "2554f7aab4b81424": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " Anhang)"],
-        "other": ["(", ["count"], " Anhänge)"]
-      }
-    ]
-  ],
-  "ca1df429780f88fb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " Datei)"],
-        "other": ["(", ["count"], " Dateien)"]
-      }
-    ]
-  ],
-  "960a04f090f4290b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["(", ["count"], " Bild)"],
-        "other": ["(", ["count"], " Bilder)"]
-      }
-    ]
-  ],
   "0a4cf0287cf73528": "Ablage schließen",
   "3c51ba8c9b444cd9": "Abgelegte Prompts",
   "8fcbb4ede44956b3": ["Abgelegten Prompt wiederherstellen: ", ["snippet"]],
-  "8f629b89edf71eeb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Bild wird gespeichert…"],
-        "other": [["count"], " Bilder werden gespeichert…"]
-      }
-    ]
-  ],
-  "22af3201c266f61c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Bild verworfen"],
-        "other": [["count"], " Bilder verworfen"]
-      }
-    ]
-  ],
   "2835d616ab00b6b4": "Abgelegten Prompt löschen",
-  "ce0cbeabf2f6e711": "Noch nichts abgelegt.",
-  "5a5592b3c14b2ce4": [
-    "Drücke ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " mit einem Prompt im Eingabefeld, um ihn abzulegen."
-  ],
   "07937f191225f79b": [
     [
       "count",
@@ -13738,7 +13680,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -15310,7 +15262,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15339,10 +15298,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -16038,7 +16011,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -21487,7 +21469,6 @@
   "5d79960ab601b701": "Tastenkürzel wählen",
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
-  "18600b36873c0a35": "T3-Code-Startseite",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23211,6 +23192,7 @@
   "dad537d19fd2b20d": [["free"], " frei von ", ["total"]],
   "5e392fe6184a9cfd": [["percent"], "% belegt"],
   "41301931ddd142c7": [["used"], " von ", ["total"], " belegt, ", ["free"], " frei"],
+  "a3a757da09429992": "Hintergrundarbeit",
   "8c4d63afc3ec27fc": "Wenig Speicherplatz",
   "efe351f7ec99eea8": "Diese Antwort konnte nicht vorgelesen werden.",
   "15dd6ee655517763": "Wiedergabe konnte nicht fortgesetzt werden.",
@@ -23646,5 +23628,7 @@
         "stopped": "Durchsuchen von T3-Tools abgebrochen"
       }
     ]
-  ]
+  ],
+  "1b610e699ba6a430": "Noch nichts abgelegt.",
+  "481179e80ed20810": ["Zurückgelegte Nachrichten: ", ["count"]]
 }

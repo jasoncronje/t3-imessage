@@ -176,7 +176,7 @@ describe("sortInboxThreadsByReturn", () => {
   });
   const group = { id: "group", name: "Group" };
 
-  it("holds a group at the place its origin had when the group formed", () => {
+  it("places a group by its latest visible return without reordering members", () => {
     // A move saved before the origin's last return no longer holds.
     const origin = {
       ...thread("origin", false),
@@ -191,16 +191,15 @@ describe("sortInboxThreadsByReturn", () => {
     const order = (threads: (typeof origin | typeof other)[]) =>
       sortInboxThreadsByReturn(threads).map((entry) => entry.id);
     expect(order([origin, other, child])).toEqual(["origin", "child", "other"]);
-    // The origin's next run neither lifts it above a newer row nor drops it to its creation.
     const newer = { ...thread("newer", false), createdAt: at(13) };
     expect(order([{ ...origin, latestRun: ran(14) }, other, child, newer])).toEqual([
-      "newer",
       "origin",
       "child",
+      "newer",
       "other",
     ]);
     const idle = { ...origin, id: ThreadId.make("idle"), latestRun: null, activeOrderKey: null };
-    expect(order([idle, other, child])).toEqual(["other", "idle", "child"]);
+    expect(order([idle, other, child])).toEqual(["idle", "child", "other"]);
   });
 });
 

@@ -1774,37 +1774,40 @@ function CheckoutGitActionsControl({
                 variant="ghost"
                 size="sm"
                 part="row"
+                multiline={!!changesBaseLabel}
                 disabled={!onOpenChanges}
                 onClick={onOpenChanges}
               />
             }
           >
             <FileDiffIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} aria-hidden />
-            <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-              <span className="shrink-0">
-                <T>Changes</T>
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="flex min-w-0 flex-col items-start leading-4">
+                <span>
+                  <T>Changes</T>
+                </span>
+                {changesBaseLabel ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <span className="pointer-events-auto max-w-full truncate text-2xs font-normal text-muted-foreground" />
+                    }
+                    label={changesBaseLabel}
+                    className="max-w-96 break-words"
+                  >
+                    {changesBaseLabel}
+                  </SharedTooltipTrigger>
+                ) : null}
               </span>
-              {changesBaseLabel ? (
-                <SharedTooltipTrigger
-                  render={
-                    <span className="pointer-events-auto min-w-0 truncate font-normal text-muted-foreground" />
-                  }
-                  label={changesBaseLabel}
-                  className="max-w-96 break-words"
-                >
-                  {changesBaseLabel}
-                </SharedTooltipTrigger>
-              ) : null}
               <span
                 role="group"
                 aria-label={gt`${{ additions: changesTotals.insertions }} additions, ${{ deletions: changesTotals.deletions }} deletions`}
-                className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums"
+                className="ms-auto flex shrink-0 items-baseline gap-1 text-2xs font-semibold tabular-nums [&>span]:rounded-full [&>span]:px-1.5 [&>span]:py-0.5"
               >
                 <span
                   aria-hidden="true"
                   className={
                     changesTotals.insertions
-                      ? "text-diff-addition-foreground"
+                      ? "bg-diff-addition/10 text-diff-addition-foreground"
                       : "text-muted-foreground"
                   }
                 >
@@ -1814,7 +1817,7 @@ function CheckoutGitActionsControl({
                   aria-hidden="true"
                   className={
                     changesTotals.deletions
-                      ? "text-diff-deletion-foreground"
+                      ? "bg-diff-deletion/10 text-diff-deletion-foreground"
                       : "text-muted-foreground"
                   }
                 >

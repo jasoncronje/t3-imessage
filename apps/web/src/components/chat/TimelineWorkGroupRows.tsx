@@ -20,7 +20,7 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { escapeAsterisksOutsideMath } from "~/markdown/wordsHast";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
-import { ChevronDownIcon, ChevronRightIcon, Minimize2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronUpIcon, ClockIcon, Minimize2Icon, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -356,12 +356,14 @@ function ExpandedWorkGroupEntries({
 const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
 
 export function WorkDisclosure({
+  showClock,
   expanded,
   loading,
   onToggle,
   agents,
   label,
 }: {
+  showClock?: boolean;
   expanded: boolean;
   loading?: boolean;
   onToggle: () => void;
@@ -370,16 +372,18 @@ export function WorkDisclosure({
 }) {
   const gt = useGT();
   const count = agents?.running ?? 0;
-  const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon;
+  const Chevron = expanded ? ChevronUpIcon : ChevronDownIcon;
   return (
     <button
       type="button"
       aria-expanded={expanded}
+      data-imsg-activity=""
       data-scroll-anchor-ignore
       onClick={onToggle}
       aria-busy={loading}
       className="flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-md px-1 text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
     >
+      {showClock ? <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
       <span>
         {label}
         {!expanded && count > 0 ? (
@@ -513,28 +517,32 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
-  const activity = (
-    <LiveActivityRow
-      label={
-        (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
-        row.label ??
-        liveAnswerPreview ??
-        gt`Thinking`
-      }
-      iconName="brain"
-      iconNode={
-        providerStarting === null ? undefined : (
-          <ProviderStartingIcon
-            environmentId={ctx.activeThreadEnvironmentId ?? null}
-            instanceId={providerStarting.instanceId}
-            driver={providerStarting.driver}
-          />
-        )
-      }
-      active={live}
-      shimmer={live}
-    />
-  );
+  const label =
+    (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
+    row.label ??
+    liveAnswerPreview;
+  const activity =
+    live && providerStarting === null && label == null ? (
+      <span data-imsg-typing="" className="block h-6 w-7">
+        <span className="sr-only">{gt`Thinking`}</span>
+      </span>
+    ) : (
+      <LiveActivityRow
+        label={label ?? gt`Thinking`}
+        iconName="brain"
+        iconNode={
+          providerStarting === null ? undefined : (
+            <ProviderStartingIcon
+              environmentId={ctx.activeThreadEnvironmentId ?? null}
+              instanceId={providerStarting.instanceId}
+              driver={providerStarting.driver}
+            />
+          )
+        }
+        active={live}
+        shimmer={live}
+      />
+    );
   const { groupId } = row;
   if (groupId === undefined) return activity;
   return (
@@ -712,6 +720,7 @@ export function LiveWorkEntryTimelineRow({
           : undefined
       }
       aria-expanded={row.expanded}
+      data-imsg-activity=""
       onClick={() => ctx.onToggleWorkGroup(row.groupId, row.id)}
     >
       {thoughtLine ? (
@@ -811,6 +820,7 @@ function WorkGroupHeader(props: {
     <WorkLogButton
       aria-label={props.failed ? gt`${{ label: props.label }}, tool call failed` : props.label}
       aria-expanded={props.expanded}
+      data-imsg-activity=""
       onClick={props.onToggle}
       icon={
         <ToolActivityIconView
@@ -822,7 +832,19 @@ function WorkGroupHeader(props: {
       }
       label={<span className="block truncate">{props.label}</span>}
       trailing={
-        <TimelineRowTimestamp createdAt={props.createdAt} timestampFormat={props.timestampFormat} />
+        <>
+          <TimelineRowTimestamp
+            createdAt={props.createdAt}
+            timestampFormat={props.timestampFormat}
+          />
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn(
+              "size-3.5 shrink-0 text-muted-foreground",
+              props.expanded && "rotate-180",
+            )}
+          />
+        </>
       }
     />
   );

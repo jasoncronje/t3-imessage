@@ -15,13 +15,22 @@ import {
 import { isLoopbackHost } from "@t3tools/shared/preview";
 import { useMessages, T, useGT, Var } from "gt-react";
 
-import { CableIcon, GlobeIcon, SquareIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import {
+  CableIcon,
+  CheckIcon,
+  CopyIcon,
+  GlobeIcon,
+  SquareIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from "lucide-react";
 import { type MouseEvent, useState } from "react";
 
 import {
   resolveExternalServerUrl,
   tunnelsEnvironmentLoopback,
 } from "../../browser/browserTargetResolver";
+import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { readLocalApi } from "../../localApi";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { useThreadDiscoveredPorts } from "../../portDiscoveryState";
@@ -63,6 +72,37 @@ export function ThreadServersPanel(props: ThreadServersPanelProps) {
     <TooltipProvider>
       <ThreadServersList key={`${props.environmentId}:${props.threadId}`} {...props} />
     </TooltipProvider>
+  );
+}
+
+function CopyServerAddress({ url }: { url: string }) {
+  const gt = useGT();
+  const m = useMessages();
+  const { copyToClipboard, isCopied } = useCopyToClipboard({
+    onError: (error) =>
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not copy`,
+          description: thrownErrorMessage(error, m) ?? error.message,
+        }),
+      ),
+  });
+  const label = isCopied ? gt`Copied` : gt`Copy address`;
+  const Icon = isCopied ? CheckIcon : CopyIcon;
+  return (
+    <SharedTooltipTrigger
+      label={label}
+      render={
+        <ThreadDetailsControl
+          part="icon"
+          aria-label={label}
+          onClick={() => copyToClipboard(url, undefined)}
+        />
+      }
+    >
+      <Icon aria-hidden className="size-3.5" />
+    </SharedTooltipTrigger>
   );
 }
 
@@ -186,7 +226,7 @@ function ThreadServersList(props: ThreadServersPanelProps) {
           const key = serverKey(server);
           const stoppable = canStop && supportsStop && server.pid !== null;
           const forward = findPortForward(forwards, props.environmentId, server.port);
-          const actionCount = Number(stoppable) + Number(canForward);
+          const actionCount = Number(stoppable) + Number(canForward) + Number(canOpen);
           return (
             <li
               key={key}
@@ -208,16 +248,23 @@ function ThreadServersList(props: ThreadServersPanelProps) {
                     />
                   }
                 >
-                  <GlobeIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                  <span className="relative shrink-0">
+                    <GlobeIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-0.5 -end-0.5 size-2 rounded-full border border-background bg-success"
+                    />
+                  </span>
                   {/* The end padding keeps text clear of the stop button. */}
                   <span
                     className={cn(
                       "flex min-w-0 flex-1 flex-col gap-0.5",
                       actionCount === 1 && "pe-6",
                       actionCount === 2 && "pe-12",
+                      actionCount === 3 && "pe-20",
                     )}
                   >
-                    <span className="truncate text-sm font-medium leading-4 text-foreground/85">
+                    <span className="truncate font-mono text-xs font-medium leading-4 text-foreground/85">
                       localhost:{server.port}
                     </span>
                     <span className="truncate text-2xs font-normal leading-4 text-muted-foreground">
@@ -247,12 +294,17 @@ function ThreadServersList(props: ThreadServersPanelProps) {
               {actionCount > 0 ? (
                 <div
                   className={cn(
-                    "absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5",
+                    "absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5",
                     // A forward stays visible: it holds a port on this machine.
                     !forward &&
                       "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
                   )}
                 >
+                  {canOpen && (
+                    <CopyServerAddress
+                      url={forward ? forwardedUrl(forward, server.url) : server.url}
+                    />
+                  )}
                   {canForward ? (
                     <SharedTooltipTrigger
                       render={

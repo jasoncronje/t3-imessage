@@ -1308,7 +1308,10 @@ export default function DiffPanel({
     repositorySections.length > 0 ? "@max-[30rem]/diff-header:hidden" : undefined;
   const headerRow = (
     <>
-      <div className="@container/diff-refs flex min-w-0 flex-1 items-center gap-3 [-webkit-app-region:no-drag]">
+      <div
+        data-diff-refs
+        className="@container/diff-refs flex min-w-0 flex-1 items-center gap-3 [-webkit-app-region:no-drag]"
+      >
         <DropdownMenu
           onOpenChange={(open) => {
             setScopeMenuOpen(open);
@@ -1731,22 +1734,23 @@ export default function DiffPanel({
           </div>
         )}
       </div>
+      {codeViewFiles.length > 0 || (isGitSelection && selectedGitSource?.files?.length) ? (
+        <span className={cn("shrink-0", narrowHeaderHidden)}>
+          <DiffStatLabel
+            additions={diffLineStat.additions}
+            deletions={diffLineStat.deletions}
+            className="mr-1 text-2xs"
+            layout="inline"
+          />
+        </span>
+      ) : null}
       <div
+        data-diff-tools
         className={cn(
           "flex shrink-0 items-center gap-1 [-webkit-app-region:no-drag]",
           headerCommitSha !== null && "gap-0",
         )}
       >
-        {codeViewFiles.length > 0 || (isGitSelection && selectedGitSource?.files?.length) ? (
-          <span className={cn("contents", narrowHeaderHidden)}>
-            <DiffStatLabel
-              additions={diffLineStat.additions}
-              deletions={diffLineStat.deletions}
-              className="mr-1 text-2xs"
-              layout="inline"
-            />
-          </span>
-        ) : null}
         {canRefreshGitDiff && (
           <SharedTooltipTrigger
             render={

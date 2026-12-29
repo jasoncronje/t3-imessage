@@ -1321,7 +1321,11 @@ function UserMessageIntentMarker({
     <SharedTooltipTrigger
       render={
         <div
-          className="me-1 flex items-center justify-end gap-1 text-xs leading-none text-muted-foreground"
+          className={
+            unread
+              ? "me-1 flex items-center justify-end gap-1 text-xs leading-none text-muted-foreground"
+              : "sr-only"
+          }
           data-user-message-intent={intent}
         />
       }

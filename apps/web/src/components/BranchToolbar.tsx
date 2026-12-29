@@ -37,6 +37,7 @@ import {
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
+import { useConnectedEnvironmentIds } from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject } from "../state/entities";
@@ -226,6 +227,18 @@ interface RunContextSelectorProps {
   onAddToMachine: (environmentId: EnvironmentId) => void;
 }
 
+function MachineStatus({ environmentId }: { environmentId: EnvironmentId }) {
+  const gt = useGT();
+  const connected = useConnectedEnvironmentIds().includes(environmentId);
+  return connected ? (
+    <span
+      role="img"
+      aria-label={gt`Connected`}
+      className="absolute -end-0.5 -bottom-0.5 size-2 rounded-full border border-background bg-success"
+    />
+  ) : null;
+}
+
 const RunContextSelector = memo(function RunContextSelector({
   mode = "toolbar",
   badgeWorkspaceMode = false,
@@ -338,6 +351,8 @@ const RunContextSelector = memo(function RunContextSelector({
           strokeWidth={2.5}
           aria-hidden="true"
         />
+      ) : mode === "machine" && !autoEnvironmentLabel && activeEnvironment ? (
+        <MachineStatus environmentId={environmentId} />
       ) : null}
     </SharedTooltipTrigger>
   );

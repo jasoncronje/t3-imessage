@@ -102,9 +102,12 @@ Rewinding removes later messages from the active thread and provider history (re
 
 ## Prompt stash
 
-On web and desktop, press `Cmd+S` (macOS) or `Ctrl+S` (Windows/Linux) to stash the current draft and its attachments (wait for uploads to finish first). Press the same shortcut in an empty composer to restore the stash (or open the stash menu if you have multiple).
+On web and desktop, click the **Stash** button to the right of the message box in an existing conversation to jot down plain-text tasks. Each conversation has its own list on this device. Press `Enter` to save each task or `Shift+Enter` for a new line. Click a task or its up arrow to send it. Click the text cursor beside it to move it into the message box without sending. If you already have a draft, the task goes at the end. During a turn, T3 Code follows your **Follow-up behavior** setting and queues the task if steering is unavailable. A successful send removes the task from the stash. If the send fails, you can try again.
 
-- Holds up to 100 prompts in browser storage; stashes are never auto-deleted.
+Turn on **Auto-send** in the stash to send the top prompt saved for this conversation after each successful run. Start the first run yourself. You can close the stash, but keep the conversation open. Queued messages go first. Stopped and failed runs leave the stash alone. Turn the switch off to stop automatic sending. The setting is saved per conversation on this device.
+
+Press `Cmd+S` (macOS) or `Ctrl+S` (Windows/Linux) to save the current message in the same stash. In an existing conversation, press it with an empty message box to open the list. Plain text tasks send directly in an existing conversation. To send a saved prompt with attachments or context, first clear the message box so your current draft stays separate. If an attachment needs attention, the prompt stays in the editor for review. Wait for uploads to finish before stashing.
+
 - Stashes with uploaded files must be restored in their original environment. Uploads expire after 24 hours; use **Attach again** or remove expired files before sending.
 
 ## Read replies aloud

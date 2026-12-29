@@ -6,29 +6,31 @@ import { threadSyncLabel, type ThreadSyncPhase } from "../../threadSync";
 import { cn } from "~/lib/utils";
 import { useMessages } from "gt-react";
 
-/** A line of thread state for the end of the timeline. */
+/** A line of current thread state. */
 export interface ThreadNowItem {
   readonly id: string;
   readonly icon: ReactNode;
   readonly title: ReactNode;
+  readonly panelTitle?: string;
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
 }
 
 /** Matches ThreadStatusLine, so every line at the end of the timeline reads as one family. */
 const lineClassName = cn(
-  "mx-auto flex w-full min-w-0 max-w-(--chat-content-max-width) items-center gap-1.5 px-1 pb-2 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "mx-auto flex w-full min-w-0 max-w-(--chat-content-max-width) items-center gap-1.5 px-1 pb-2 text-xs text-muted-foreground [&>svg]:size-3.5 [&>svg]:shrink-0",
   // Inline actions keep their text size but get a finger-sized hit area on touch.
   "pointer-coarse:[&_[data-slot=inline-button]]:relative pointer-coarse:[&_[data-slot=inline-button]]:after:absolute pointer-coarse:[&_[data-slot=inline-button]]:after:-inset-x-1.5 pointer-coarse:[&_[data-slot=inline-button]]:after:-inset-y-3.5",
   "transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none",
 );
 
-/** One line of thread state at the end of the timeline: icon, title, detail, then actions. */
-function ThreadNowLine({
+export function ThreadNowLine({
   item,
   announce = false,
+  panel = false,
 }: {
   readonly item: ThreadNowItem;
+  readonly panel?: boolean;
   /** Announces the line when it appears; only for something that needs the user. */
   readonly announce?: boolean;
 }) {
@@ -45,14 +47,25 @@ function ThreadNowLine({
   return (
     <div
       role={announce ? "alert" : undefined}
-      className={cn(lineClassName, "items-baseline")}
+      className={cn(
+        lineClassName,
+        panel
+          ? "grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2 gap-y-1 px-2.5 py-1 text-foreground/80"
+          : "items-baseline",
+      )}
       data-thread-now-line="true"
     >
-      <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
+      <span
+        aria-hidden
+        className={cn(
+          "flex shrink-0 self-center items-center justify-center",
+          panel ? "size-4 text-muted-foreground [&_svg]:size-4" : "size-3.5 [&_svg]:size-3.5",
+        )}
+      >
         {item.icon}
       </span>
       <span ref={textRef} className="min-w-0 truncate">
-        {item.title}
+        {panel ? (item.panelTitle ?? item.title) : item.title}
         {item.description ? (
           <>
             {" "}
@@ -63,7 +76,16 @@ function ThreadNowLine({
         ) : null}
       </span>
       {item.actions ? (
-        <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
+        <span
+          className={cn(
+            "flex shrink-0 items-baseline gap-2.5",
+            panel
+              ? "col-start-3 flex-wrap items-center justify-end gap-1 pointer-coarse:gap-2 [&>.tabular-nums]:text-2xs"
+              : "ms-1.5",
+          )}
+        >
+          {item.actions}
+        </span>
       ) : null}
     </div>
   );

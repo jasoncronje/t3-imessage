@@ -553,6 +553,7 @@ const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
   readonly continuesWorkLog?: boolean;
+  readonly expandedHistory?: "only" | "first" | "middle" | "last";
   readonly historyEndOrdinal?: number | undefined;
 };
 
@@ -1995,8 +1996,11 @@ export function deriveMessagesTimelineRows(
   }
   const collapsedEntryIds = new Set(turnGroups?.completedWakeIds);
   const collapsedFoldMemberIds = new Set<string>();
+  const expandedHistoryIds = new Set<string>();
   for (const fold of foldsByAnchorEntryId.values()) {
-    if (!input.expandedRunIds?.has(fold.runId)) {
+    if (input.expandedRunIds?.has(fold.runId)) {
+      for (const entryId of fold.hiddenEntryIds) expandedHistoryIds.add(entryId);
+    } else {
       for (const entryId of fold.hiddenEntryIds) {
         collapsedEntryIds.add(entryId);
       }
@@ -2367,10 +2371,12 @@ export function deriveMessagesTimelineRows(
     const supersededFold = supersededFoldsByAnchorEntryId.get(timelineEntry.id);
     if (supersededFold) {
       const expanded = input.expandedAttemptIds?.has(supersededFold.attemptId) ?? false;
+      const id = `attempt-fold:${supersededFold.attemptId}`;
+      if (expandedHistoryIds.has(timelineEntry.id)) expandedHistoryIds.add(id);
       nextRows.push({
         kind: "attempt-fold",
         deferredWorkItemIds: supersededFold.deferredWorkItemIds,
-        id: `attempt-fold:${supersededFold.attemptId}`,
+        id,
         createdAt: supersededFold.createdAt,
         historyEndOrdinal: expanded
           ? timelineEntryHistoryOrdinal(timelineEntry)
@@ -2512,6 +2518,7 @@ export function deriveMessagesTimelineRows(
         ),
       );
       if (visibleGroupedEntries.length > 0) {
+        const groupStart = nextRows.length;
         const activeInProgressToolEntries = visibleGroupedEntries.filter(workEntryIsInActiveRun);
         if (activeInProgressToolEntries.length > 0) {
           const groupId = workGroupId(timelineEntry.id);
@@ -2607,6 +2614,12 @@ export function deriveMessagesTimelineRows(
             visibleGroupedEntries,
           ),
         );
+        // A tool group can emit a toggle, details and images, each with its own row id.
+        if (expandedHistoryIds.has(timelineEntry.id)) {
+          for (let i = groupStart; i < nextRows.length; i++) {
+            expandedHistoryIds.add(nextRows[i]!.id);
+          }
+        }
       }
       index = cursor - 1;
       continue;
@@ -2862,6 +2875,14 @@ export function deriveMessagesTimelineRows(
     attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
   );
   return result.map((row, index) => {
+    if (expandedHistoryIds.has(row.id)) {
+      const starts = index === 0 || !expandedHistoryIds.has(result[index - 1]!.id);
+      const ends = index === result.length - 1 || !expandedHistoryIds.has(result[index + 1]!.id);
+      row = {
+        ...row,
+        expandedHistory: starts ? (ends ? "only" : "first") : ends ? "last" : "middle",
+      };
+    }
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
     }
@@ -3222,7 +3243,14 @@ export function computeStableMessagesTimelineRows(
 }
 
 function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean {
-  if (a.kind !== b.kind || a.id !== b.id || a.continuesWorkLog !== b.continuesWorkLog) return false;
+  if (
+    a.kind !== b.kind ||
+    a.id !== b.id ||
+    a.continuesWorkLog !== b.continuesWorkLog ||
+    a.expandedHistory !== b.expandedHistory
+  ) {
+    return false;
+  }
 
   switch (a.kind) {
     case "working":

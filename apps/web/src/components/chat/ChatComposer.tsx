@@ -138,8 +138,7 @@ import {
   useComposerThreadDraft,
 } from "../../composerDraftStore";
 import { buildDraftThreadRouteParams, buildThreadRouteParams } from "../../threadRoutes";
-import { ComposerStashBadge } from "./ComposerStashBadge";
-import { ComposerStashMenu } from "./ComposerStashMenu";
+import { ThreadStash, type StashRun } from "./ThreadStash";
 import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
@@ -334,10 +333,7 @@ import {
 } from "../../state/session";
 import type { ReviewCommentContext } from "../../reviewCommentContext";
 import { useComposerRestingTransition } from "./useComposerRestingTransition";
-import {
-  ComposerCommandMenuLayer,
-  DeferredComposerCommandMenuLayer,
-} from "./ComposerCommandMenuLayer";
+import { DeferredComposerCommandMenuLayer } from "./ComposerCommandMenuLayer";
 import { useRestingComposerControlsLayout } from "./useRestingComposerControlsLayout";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import {
@@ -459,6 +455,7 @@ export interface ChatComposerHandle {
 }
 
 export interface ChatComposerProps {
+  modelControlsHost: HTMLDivElement | null;
   composerDraftTarget: ScopedThreadRef | DraftId;
   environmentId: EnvironmentId;
   canOperateThread: boolean;
@@ -468,6 +465,9 @@ export interface ChatComposerProps {
   maxFileAttachmentBytes: number | null;
   routeKind: "server" | "draft";
   routeThreadRef: ScopedThreadRef;
+  stashRun?: StashRun | null | undefined;
+  stashMode?: ComposerDispatchMode;
+  onSendStash?: ((text: string) => Promise<void>) | null;
   draftId: DraftId | null;
   multipleModelSelections: ReadonlyArray<ModelSelection> | null;
   supportsMultipleModels: boolean;
@@ -698,6 +698,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     supportsQuestionAttachments,
     maxFileAttachmentBytes,
     routeKind,
+    stashMode = "auto",
+    onSendStash = null,
     routeThreadRef,
     draftId,
     multipleModelSelections,
@@ -3108,11 +3110,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     stashQueue,
     isStashMenuOpen,
     closeStashMenu,
-    stashPulseKey,
+    threadKey,
     restoreStashEntryStable,
     deleteStashEntryStable,
     toggleStashMenuStable,
+    stashCurrentPrompt,
   } = useComposerStash({
+    isConversation: routeKind !== "draft",
     environmentId,
     linkedEnvironments,
     composerDraftTarget,
@@ -3659,6 +3663,43 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return inserted;
   };
   const insertComposerTextAtEndStable = useStableCallback(insertComposerTextAtEnd);
+
+  const moveStashedText = useStableCallback((text: string) =>
+    insertComposerTextAtEndStable(promptRef.current.trim() ? `\n\n${text}` : text),
+  );
+  const canStartStashedDraft =
+    canInsertComposerText &&
+    !isEditingQueuedMessage &&
+    !isSendBusy &&
+    !submissionBlocked &&
+    !composerSendHeld &&
+    !voiceInputActive &&
+    !pendingUserInputs.length &&
+    !isRevertingCheckpoint &&
+    !composerDraftHasUserContent(composerDraft) &&
+    !allPreparingComposerImages.length;
+  const startStashedText = useStableCallback(async (text: string) => {
+    if (
+      promptRef.current.trim() ||
+      composerDraftHasUserContent(getComposerDraft(composerDraftTarget)) ||
+      !moveStashedText(text)
+    ) {
+      throw new Error(gt`Failed to send message.`);
+    }
+    closeStashMenu();
+    submitComposerStable(undefined, stashMode);
+  });
+  const startStashedDraft = useStableCallback(async (entry: (typeof stashQueue)[number]) => {
+    const restored = await restoreStashEntryStable(entry, true);
+    if (
+      !restored ||
+      !composerMountedRef.current ||
+      composerDraftTargetKeyRef.current !== composerTargetKey(composerDraftTarget) ||
+      getComposerDraft(composerDraftTarget) !== restored
+    )
+      return;
+    submitComposerStable(undefined, stashMode);
+  });
 
   const insertComposerFolders = async (
     folders: readonly { readonly name: string; readonly path: string | null }[],
@@ -4466,6 +4507,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     <ComposerAttachButton
       onOpenPicker={() => composerAttachInputRef.current?.click()}
       onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
+      onCommands={
+        canInsertComposerText && !prompt && !activePendingProgress
+          ? () => insertComposerTextAtEndStable("/")
+          : undefined
+      }
+      onStash={
+        prompt.trim() || composerFiles.length || composerImages.length
+          ? stashCurrentPrompt
+          : undefined
+      }
+      onShowStash={toggleStashMenuStable}
     />
   ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
@@ -4486,6 +4538,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     : shortcutLabelForCommand(keybindings, "thread.stop", {
         context: { composerEmpty: true, turnRunning: true },
       });
+  const expandedControls = (
+    <div
+      ref={attachExpandedComposerControls}
+      data-chat-composer-controls="footer"
+      data-chat-composer-footer-controls="true"
+      className="relative flex min-w-0 flex-1 items-center justify-end gap-0.5"
+    >
+      {composerControls}
+    </div>
+  );
   const composerForm = (
     <form
       ref={composerFormRef}
@@ -4586,12 +4648,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             </ComposerBanner.Attachment>
           ) : null}
         </ComposerBanner.Column>
-        <ComposerStashBadge
-          count={stashQueue.length}
-          menuOpen={isStashMenuOpen}
-          pulseKey={stashPulseKey}
-          onToggleMenu={toggleStashMenuStable}
-        />
       </ComposerBanner.Dock>
       {showComposerAttachAction ? (
         <ComposerAttachInput
@@ -4609,6 +4665,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
+            data-imsg-inline={
+              (!isMobileViewport &&
+                holdsNoAttachedContext &&
+                !replyTo &&
+                !hasBlockingComposerTopDrawer &&
+                !voiceInputActive) ||
+              undefined
+            }
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
               "rounded-2xl transition-[background-color] duration-200",
@@ -4717,25 +4781,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 isComposerCollapsedMobile && "hidden",
               )}
             >
-              {isStashMenuOpen && !composerMenuOpen && (
-                <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
-                  <ComposerStashMenu
-                    composerFormRef={composerFormRef}
-                    entries={stashQueue}
-                    stashShortcutLabel={shortcutLabelForCommand(keybindings, "composer.stash", {
-                      context: {
-                        terminalFocus: false,
-                        terminalOpen,
-                        modelPickerOpen: false,
-                      },
-                    })}
-                    onRestore={restoreStashEntryStable}
-                    onDelete={deleteStashEntryStable}
-                    onClose={closeStashMenu}
-                  />
-                </ComposerCommandMenuLayer>
-              )}
-
               <div role="status" aria-atomic="true" className="sr-only">
                 {composerSuggestionsVisible && composerMenuItems.length === 0
                   ? isComposerMenuLoading
@@ -4955,14 +5000,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   }
                   className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
                 >
-                  <div
-                    ref={attachExpandedComposerControls}
-                    data-chat-composer-controls="footer"
-                    data-chat-composer-footer-controls="true"
-                    className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
-                  >
-                    {composerControls}
-                  </div>
+                  {props.modelControlsHost
+                    ? createPortal(expandedControls, props.modelControlsHost)
+                    : expandedControls}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
@@ -5045,6 +5085,30 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   return (
     <>
       {composerForm}
+      <ThreadStash
+        key={threadKey}
+        threadKey={threadKey}
+        mode={stashMode}
+        run={props.stashRun}
+        autoSendBlocked={
+          !canOperateThread ||
+          isRevertingCheckpoint ||
+          isEditingQueuedMessage ||
+          pendingApprovals.length > 0 ||
+          pendingUserInputs.length > 0 ||
+          submissionBlocked ||
+          isSendBusy
+        }
+        onSend={routeKind === "draft" && canStartStashedDraft ? startStashedText : onSendStash}
+        open={isStashMenuOpen}
+        onOpenChange={(open) => (open ? toggleStashMenuStable() : closeStashMenu())}
+        drafts={stashQueue}
+        focusComposer={focusComposer}
+        onMove={canInsertComposerText ? moveStashedText : null}
+        onStartDraft={canStartStashedDraft ? startStashedDraft : null}
+        onRestore={restoreStashEntryStable}
+        onDelete={deleteStashEntryStable}
+      />
       {addProviderRequest ? (
         <Suspense fallback={null}>
           <LazyComposerAddProviderDialog

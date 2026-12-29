@@ -77,13 +77,17 @@ function inboxThreadSortKey(thread: InboxThreadInput, observedReturnAt?: number)
   return key;
 }
 
-function computeInboxThreadSortKey(thread: InboxThreadInput, observedReturnAt?: number): string {
-  const returnedAt = Math.max(
+function inboxReturnTime(thread: InboxThreadInput) {
+  return Math.max(
     toSortableTimestamp(thread.createdAt) ?? 0,
     toSortableTimestamp(thread.unsettledAt ?? undefined) ?? 0,
     toSortableTimestamp(thread.latestRun?.requestedAt ?? undefined) ?? 0,
     toSortableTimestamp(thread.latestRun?.completedAt ?? undefined) ?? 0,
   );
+}
+
+function computeInboxThreadSortKey(thread: InboxThreadInput, observedReturnAt?: number): string {
+  const returnedAt = inboxReturnTime(thread);
   // The tracker drops an observed return when it sees a later move, so one still here is newer
   // than the move. Comparing it to the stamp would mix two clocks.
   return (
@@ -108,27 +112,11 @@ export function inboxActiveOrder<T extends InboxThreadInput>(
 ): ActiveOrder<T> {
   return {
     key: (thread) => inboxThreadSortKey(thread, observedReturnAt?.(thread)),
-    arrangedKey: arrangedInboxKey,
-    originAt: inboxOriginAt,
+    arrangedKey: (thread) =>
+      thread.activeOrderKey == null || observedReturnAt?.(thread) !== undefined
+        ? null
+        : arrangedInboxKey(thread, inboxReturnTime(thread)),
   };
-}
-
-// The run a group's first thread last returned from before the group formed, by thread and
-// formation time. One entry per group seen, so it stays small.
-const originReturns = new Map<string, number>();
-
-// The shell keeps only the latest run, so a run after the group formed hides the earlier return.
-// This client then uses the return it saw before. A client that never saw it uses the formation
-// time: the latest place the thread could have had, and exact when it opened the child mid-run.
-function inboxOriginAt(thread: InboxThreadInput, formedAt: number): number {
-  const run = [thread.latestRun?.requestedAt, thread.latestRun?.completedAt].map(
-    (at) => toSortableTimestamp(at ?? undefined) ?? 0,
-  );
-  const key = `${thread.environmentId}:${thread.id}:${formedAt}`;
-  if (run.some((at) => at > formedAt)) return originReturns.get(key) ?? formedAt;
-  const returnedAt = Math.max(...run);
-  if (formedAt !== Number.POSITIVE_INFINITY) originReturns.set(key, returnedAt);
-  return returnedAt;
 }
 
 export function sortInboxThreadsByReturn<T extends InboxThreadInput>(

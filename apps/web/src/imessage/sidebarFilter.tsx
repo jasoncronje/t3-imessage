@@ -1,9 +1,9 @@
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
-import { AlarmClockIcon, BellIcon, createLucideIcon, MessageCircleMoreIcon } from "lucide-react";
+import { AlarmClockIcon, createLucideIcon, MessageCircleMoreIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 
 import { useSidebarShortcutHintsVisible } from "~/components/Sidebar.logic";
 import { Kbd } from "~/components/ui/kbd";
@@ -13,9 +13,11 @@ import { isTerminalFocused } from "~/lib/terminalFocus";
 import { isMacPlatform } from "~/lib/utils";
 import type { ShortcutModifierState } from "~/shortcutModifierState";
 
-const FILTERS = ["done", "working", "snoozed", "settled", "attention"] as const;
+const FILTERS = ["done", "working", "snoozed", "settled"] as const;
 export type ImessageSidebarFilter = (typeof FILTERS)[number];
-export type ImessageSidebarFilterCounts = Readonly<Record<ImessageSidebarFilter, number>>;
+export type ImessageSidebarFilterCounts = Readonly<Record<ImessageSidebarFilter, number>> & {
+  readonly attention: ReadonlySet<ImessageSidebarFilter>;
+};
 
 const ResolvedChatIcon = createLucideIcon("resolved-chat", [
   [
@@ -43,11 +45,10 @@ const FILTER_ICONS = {
   working: MessageCircleMoreIcon,
   snoozed: AlarmClockIcon,
   settled: MoveToTrayIcon,
-  attention: BellIcon,
 } as const;
 
 const FILTER_KEY = "t3code:imessage:sidebar-filter";
-const FilterSchema = Schema.Literals(FILTERS);
+const FilterSchema = Schema.Literals([...FILTERS, "attention"] as const);
 // T3's shelf keys in Sidebar.tsx: a filtered shelf lists its threads only while expanded.
 const SHELF_EXPANDED_KEY: Partial<Record<ImessageSidebarFilter, string>> = {
   working: "t3code:sidebar:working-expanded",
@@ -67,7 +68,8 @@ interface SectionedThreads<T> {
 }
 
 export function useImessageSidebarFilter() {
-  return useLocalStorage(FILTER_KEY, "done" as ImessageSidebarFilter, FilterSchema);
+  const [stored] = useLocalStorage(FILTER_KEY, "done", FilterSchema);
+  return stored === "attention" ? "done" : stored;
 }
 
 export function applyImessageSidebarFilter<
@@ -80,7 +82,7 @@ export function applyImessageSidebarFilter<
   const counts = {
     done: 0,
     working: 0,
-    attention: 0,
+    attention: new Set<ImessageSidebarFilter>(),
     snoozed: partition.snoozedThreads.length,
     settled: partition.settledThreads.length,
   };
@@ -89,7 +91,8 @@ export function applyImessageSidebarFilter<
     const needsAttention =
       resolveThreadRequest(thread) !== null ||
       (!working && thread.interactionMode === "plan" && thread.hasActionableProposedPlan);
-    const section = needsAttention ? "attention" : working ? "working" : "done";
+    const section = working ? "working" : "done";
+    if (needsAttention) counts.attention.add(section);
     counts[section]++;
     return section === filter;
   };
@@ -125,25 +128,18 @@ function selectImessageSidebarFilter(next: ImessageSidebarFilter) {
 
 export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterCounts }) {
   const gt = useGT();
-  const [filter] = useImessageSidebarFilter();
-  const needsAttention = props.counts.attention > 0;
-  const visibleFilters = FILTERS.filter((value) => value !== "attention" || needsAttention);
+  const filter = useImessageSidebarFilter();
   // Elsewhere Ctrl+1–9 jumps to threads.
   const shortcutsEnabled = isMacPlatform(navigator.platform);
   const showHints = useSidebarShortcutHintsVisible(
     (modifiers) => shortcutsEnabled && matchesFilterShortcut(modifiers),
   );
   const labels: Record<ImessageSidebarFilter, string> = {
-    attention: gt`Needs attention`,
     done: gt({ context: "thread status" })`Done`,
     working: gt({ context: "sidebar section" })`Working`,
     snoozed: gt({ context: "sidebar section" })`Snoozed`,
     settled: gt({ context: "sidebar section" })`Settled`,
   };
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clear the stored bell selection before the empty list paints
-  useLayoutEffect(() => {
-    if (filter === "attention" && !needsAttention) selectImessageSidebarFilter("done");
-  }, [filter, needsAttention]);
 
   // Capture phase so the focused composer never receives the digit; a focused terminal owns Ctrl chords.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window keydown listener held while mounted
@@ -151,7 +147,7 @@ export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterC
     if (!shortcutsEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || !matchesFilterShortcut(event)) return;
-      const next = visibleFilters.find((_, index) => event.code === `Digit${index + 1}`);
+      const next = FILTERS.find((_, index) => event.code === `Digit${index + 1}`);
       if (!next) return;
       event.preventDefault();
       event.stopPropagation();
@@ -159,10 +155,12 @@ export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterC
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [shortcutsEnabled, visibleFilters]);
+  }, [shortcutsEnabled]);
   return (
     <div data-imsg-filter-bar="">
-      {visibleFilters.map((value, index) => {
+      {FILTERS.map((value, index) => {
+        const needsAttention = props.counts.attention.has(value);
+        const label = needsAttention ? `${labels[value]} · ${gt`Needs attention`}` : labels[value];
         const Icon = FILTER_ICONS[value];
         const shortcut = `⌃${index + 1}`;
         const button = (
@@ -172,10 +170,11 @@ export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterC
             aria-pressed={filter === value}
             aria-keyshortcuts={shortcutsEnabled ? `Control+${index + 1}` : undefined}
             data-imsg-filter={value}
+            data-needs-attention={needsAttention || undefined}
             onClick={() => selectImessageSidebarFilter(value)}
           >
             <Icon aria-hidden className="size-4 shrink-0" />
-            <span className="sr-only">{labels[value]}</span>
+            <span className="sr-only">{label}</span>
             <span
               data-imsg-filter-count={props.counts[value]}
               className={showHints ? "sr-only" : undefined}
@@ -190,7 +189,7 @@ export function ImessageSidebarFilterBar(props: { counts: ImessageSidebarFilterC
           <Tooltip key={value}>
             <TooltipTrigger render={button} />
             <TooltipPopup side="bottom">
-              {labels[value]}
+              {label}
               {shortcutsEnabled ? ` ${shortcut}` : null}
             </TooltipPopup>
           </Tooltip>

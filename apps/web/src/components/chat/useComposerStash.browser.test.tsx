@@ -1,3 +1,8 @@
+import "../../index.css";
+import "../../imessage/imessage.css";
+import { page, userEvent } from "vite-plus/test/browser";
+import { ThreadStash, type StashRun } from "./ThreadStash";
+import { addThreadTask, taskStorageKey } from "./threadTasks";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { toKindScopedComposerContextId } from "@t3tools/shared/composerContextReferences";
 import { expect, it, vi } from "vite-plus/test";
@@ -322,4 +327,55 @@ it("leaves the composer draft alone on Mod+S while a file editor outside the com
       "Draft stashed from the composer",
     ]);
   });
+});
+
+it("auto-sends one task per observed completion while enabled, even with the stash closed", async () => {
+  const threadKey = "auto-stash-test";
+  const key = taskStorageKey(threadKey);
+  using _cleanup = {
+    [Symbol.dispose]() {
+      for (const suffix of ["", ":auto", ":auto:handled"]) removeLocalStorageItem(key + suffix);
+    },
+  };
+  addThreadTask(threadKey, { id: "a", prompt: "second task" });
+  addThreadTask(threadKey, { id: "b", prompt: "first task" });
+  const send = vi.fn(async (_text: string) => {});
+  const stash = (id: string, status: StashRun["status"], open = false) => (
+    <div className="fixed bottom-4 left-4 right-16 h-12">
+      <ThreadStash
+        threadKey={threadKey}
+        run={{ id, status }}
+        autoSendBlocked={false}
+        mode="auto"
+        open={open}
+        onOpenChange={() => {}}
+        onSend={send}
+        onMove={null}
+        drafts={[]}
+        onRestore={() => {}}
+        onDelete={() => {}}
+        onStartDraft={null}
+        focusComposer={() => {}}
+      />
+    </div>
+  );
+  await page.viewport(980, 700);
+  await using screen = await render(stash("old", "completed", true));
+  const toggle = page.getByRole("switch", { name: "Auto-send" });
+  await expect.element(toggle).toHaveAttribute("aria-checked", "false");
+  await userEvent.click(toggle);
+  await expect.element(toggle).toHaveAttribute("aria-checked", "true");
+  await screen.rerender(stash("one", "running"));
+  await screen.rerender(stash("one", "settling"));
+  expect(send).not.toHaveBeenCalled();
+  await screen.rerender(stash("one", "completed"));
+  await vi.waitFor(() => expect(send.mock.calls).toEqual([["first task"]]));
+  await screen.rerender(stash("one", "completed", true));
+  await userEvent.click(toggle);
+  await screen.rerender(stash("two", "running"));
+  await screen.rerender(stash("two", "completed", true));
+  await userEvent.click(toggle);
+  await screen.rerender(stash("three", "running"));
+  await screen.rerender(stash("three", "completed"));
+  await vi.waitFor(() => expect(send.mock.calls).toEqual([["first task"], ["second task"]]));
 });

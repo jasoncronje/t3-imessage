@@ -402,6 +402,58 @@ it("a file picked after the phone composer collapses still attaches", async () =
   await expect.element(page.getByRole("img", { name: "picked.png" })).toBeVisible();
 });
 
+it("sends a stashed task or moves it into the current draft without sending", async () => {
+  await page.viewport(1220, 840);
+  const thread = threadWithHistory("thread-stash", 1);
+  using _environment = installFakeEnvironment([thread], { acceptCommands: true });
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, { router: false });
+  await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
+  const editor = page.getByTestId("composer-editor");
+  await userEvent.click(editor);
+  await userEvent.keyboard("Check the logs{ControlOrMeta>}s{/ControlOrMeta}");
+  await expect
+    .element(page.getByRole("button", { name: "Stashed prompts: 1. Open stash." }))
+    .toBeVisible();
+  expect(editor.element().textContent).not.toContain("Check the logs");
+  await userEvent.keyboard("{ControlOrMeta>}s{/ControlOrMeta}");
+  const task = page.getByText("Check the logs", { exact: true });
+  await expect.element(task).toBeVisible();
+  await userEvent.click(task);
+  await vi.waitFor(() =>
+    expect(dispatchedCommands()).toContainEqual(
+      expect.objectContaining({ type: "message.dispatch", threadId: thread.id }),
+    ),
+  );
+  await expect.element(page.getByText("Nothing stashed yet.")).toBeVisible();
+  await userEvent.click(page.getByRole("textbox", { name: "New task" }));
+  await userEvent.keyboard("Review the diff{Enter}{Escape}");
+  await userEvent.click(editor);
+  await userEvent.keyboard("Existing draft");
+  await userEvent.click(page.getByRole("button", { name: "Stashed prompts: 1. Open stash." }));
+  await userEvent.click(
+    page.getByRole("button", { name: "Restore stashed prompt: Review the diff" }),
+  );
+  await vi.waitFor(() => {
+    expect(editor.element().textContent).toContain("Existing draft");
+    expect(editor.element().textContent).toContain("Review the diff");
+    expect(editor.element().contains(document.activeElement)).toBe(true);
+  });
+  await expect
+    .element(page.getByRole("button", { name: "Stashed prompts: 0. Open stash." }))
+    .toBeVisible();
+  expect(
+    dispatchedCommands().filter((command) => command.type === "message.dispatch"),
+  ).toHaveLength(1);
+});
+
 it("a stashed prompt ending in a file chip restores with the chip", async () => {
   using _environment = installFakeEnvironment([]);
   __setClientSettingsForTests({

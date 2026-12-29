@@ -633,10 +633,10 @@ describe("Working shelf (beta)", () => {
       ];
       // Groups sit at their first member, so the row order does not follow the keys.
       const keysById = new Map([
-        ["a", "b"],
+        ["a", "n"],
         ["g1", "d"],
         ["g2", "p"],
-        ["b", "h"],
+        ["b", "o"],
         ["h1", "m"],
         ["c", "t"],
       ]);
@@ -680,7 +680,6 @@ describe("Working shelf (beta)", () => {
             const id = groups.get(key);
             return { key, group: id === undefined ? null : { id, name: id } };
           }),
-          true,
         );
         expect(listed.map(({ key }) => key)).toEqual(target.activeOrder);
       });
@@ -747,8 +746,15 @@ describe("Working shelf (beta)", () => {
 
       it("moves a group as one block, past another group and never into it", () => {
         expect(resolveSidebarDropTarget(grouped, "heading:G", "s1")).toBeNull();
-        expect(resolveSidebarDropTarget(grouped, "heading:G", "b")).toBeNull();
-        expect(resolveSidebarDropTarget(grouped, "g1", "heading:G")).toBeNull();
+        expect(resolveSidebarDropTarget(grouped, "heading:G", "b")?.activeOrder).toEqual([
+          "h1",
+          "a",
+          "b",
+          "g1",
+          "g2",
+          "c",
+        ]);
+        expect(resolveSidebarDropTarget(grouped, "g1", "heading:G")).toMatchObject({ group: null });
         const open = grouped.map((item, index) =>
           index === 5 ? heading("H") : index === 6 ? member("h1", "H") : item,
         );
@@ -868,8 +874,10 @@ describe("Working shelf (beta)", () => {
           reorderableKeys: writable,
         })!.map(({ orderKey }) => orderKey);
         expect(first! < keysById.get("g1")!).toBe(true);
-        // An ungrouped thread stays below every group.
-        expect(resolveSidebarDropTarget(listed, "c", top)).toBeNull();
+        expect(resolveSidebarDropTarget(listed, "c", top)?.bounds).toEqual({
+          before: null,
+          after: "g1",
+        });
       });
     });
 

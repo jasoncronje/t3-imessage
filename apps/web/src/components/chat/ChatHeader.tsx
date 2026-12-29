@@ -289,14 +289,17 @@ export const ChatHeader = memo(function ChatHeader({
     <div
       ref={breadcrumbContainerRef}
       className={cn(
-        "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
+        "flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3",
         rightPanelOpen ? "pr-10" : "pr-24",
       )}
       onContextMenu={handleHeaderContextMenu}
     >
       <WorkspaceBreadcrumb
         ariaLabel={gt`Thread breadcrumb`}
-        className="flex-1 overflow-clip [overflow-clip-margin:2px]"
+        className={cn(
+          "absolute left-1/2 top-1/2 w-fit -translate-x-1/2 -translate-y-1/2 overflow-clip [overflow-clip-margin:2px]",
+          rightPanelOpen ? "max-w-[calc(100%-10rem)]" : "max-w-[calc(100%-14rem)]",
+        )}
       >
         {activeProject ? (
           <>

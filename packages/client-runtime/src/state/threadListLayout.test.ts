@@ -20,27 +20,37 @@ const [pinned, active, working, settledOpen, settledOther] = previewThreads({
   random: null,
 }).map((sample) => ({ ...sample.thread, pinnedAt: null, settledOverride: null }));
 
-it("keeps flat project-folder rows in send order when threads share a hidden group", () => {
+it("places a group at its latest send and keeps project-folder rows in send order", () => {
   const group = { id: "group-a", name: "Alpha" };
   const at = (minute: number) => `2026-06-01T00:0${minute}:00.000Z`;
   const thread = (id: string, sentAt: string, inGroup: boolean) => ({
     ...active!,
     id: ThreadId.make(id),
-    createdAt: at(0),
+    createdAt: sentAt,
+    latestRun: null,
+    unsettledAt: null,
     latestUserAuthoredMessageAt: sentAt,
     group: inGroup ? group : null,
   });
-  const { activeThreads } = partitionThreadList({
+  const input = {
     threads: [
+      thread("between", at(2), false),
       thread("older-grouped", at(1), true),
-      thread("latest", at(3), false),
-      thread("middle-grouped", at(2), true),
+      thread("latest", at(4), false),
+      thread("middle-grouped", at(3), true),
     ],
     now: NOW,
-    sortActiveBySend: true,
     isWorking: () => false,
-  });
-  expect(activeThreads.map((row) => row.id)).toEqual(["latest", "middle-grouped", "older-grouped"]);
+  };
+  expect(partitionThreadList(input).activeThreads.map((row) => row.id)).toEqual([
+    "latest",
+    "older-grouped",
+    "middle-grouped",
+    "between",
+  ]);
+  expect(
+    partitionThreadList({ ...input, sortActiveBySend: true }).activeThreads.map((row) => row.id),
+  ).toEqual(["latest", "middle-grouped", "between", "older-grouped"]);
 });
 
 it("swaps Snooze into full swipe without promoting the second button when snooze is gated", () => {
@@ -160,7 +170,7 @@ describe("buildThreadListItems", () => {
       snoozeLabelNow: NOW,
     });
 
-    expect(rows[0]).toMatchObject({ heading: { pullRequestCount: 2 } });
+    expect(rows[1]).toMatchObject({ heading: { pullRequestCount: 2 } });
     // Active groupA is toggled collapsed (no selected thread -> 0 rows under its heading).
     // Snoozed groupB starts collapsed, keeping only the selected thread with groupEnd/groupActive.
     expect(
@@ -172,8 +182,8 @@ describe("buildThreadListItems", () => {
             : row.type,
       ),
     ).toEqual([
-      "group:active:group-a:true:false",
       `${pinned!.id}:end=false:active=false:wake=false:div=false`,
+      "group:active:group-a:true:false",
       "list-snoozed-shelf",
       "group:snoozed:group-b:true:true",
       `${settledOpen!.id}:end=true:active=true:wake=false:div=false`,
