@@ -389,7 +389,7 @@ function backgroundWorkNowItem(
           tasks={input.tasks}
           turnItems={input.turnItems}
           onOpenThread={onOpenThread}
-          lineLabel={forUser || program ? undefined : only?.task.label}
+          lineLabel={forUser ? undefined : only?.task.label}
         />
         {input.showStop ? (
           <SharedTooltipTrigger

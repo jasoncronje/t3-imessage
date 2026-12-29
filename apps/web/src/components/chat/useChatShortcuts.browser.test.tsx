@@ -7,7 +7,7 @@ import {
 } from "@t3tools/contracts";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import {
@@ -543,6 +543,8 @@ it("consumes bare Escape when dismissing a live citation before stopping the run
 });
 
 it("steps find matches with Mod+G and Mod+Shift+G from the find input", async () => {
+  // The keys below hold Ctrl, which is Mod everywhere but on macOS.
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
   const steps: number[] = [];
   await using screen = await render(
     <ThreadFindBar
@@ -611,6 +613,8 @@ function ChatWithFindBar(props: { branchOpens: string[]; steps: number[] }) {
 }
 
 it("lets the find input take Mod+Shift+G before the branch picker binding", async () => {
+  // The keys below hold Ctrl, which is Mod everywhere but on macOS.
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
   const branchOpens: string[] = [];
   const steps: number[] = [];
   await using screen = await render(

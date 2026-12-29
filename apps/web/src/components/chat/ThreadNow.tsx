@@ -40,7 +40,11 @@ export function ThreadNowLine({
     const text = textRef.current;
     if (!text) return;
     const measure = () =>
-      text.parentElement?.toggleAttribute("data-text-cut-off", text.scrollWidth > text.clientWidth);
+      text.parentElement?.toggleAttribute(
+        "data-text-cut-off",
+        // A panel title names only the program, so the full command is cut off there too.
+        (panel && item.panelTitle !== undefined) || text.scrollWidth > text.clientWidth,
+      );
     measure();
     return observeResize(text, measure);
   });

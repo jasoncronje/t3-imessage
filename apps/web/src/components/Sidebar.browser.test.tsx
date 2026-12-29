@@ -701,28 +701,38 @@ describe("sidebar thread click", () => {
   });
 });
 
+/** Restores the sidebar filter and the shelves it expands, which persist in localStorage. */
+function preserveFilters() {
+  const stack = new DisposableStack();
+  for (const key of [
+    "t3code:imessage:sidebar-filter",
+    "t3code:sidebar:working-expanded",
+    "t3code:sidebar:snoozed-expanded",
+    "t3code:sidebar:settled-expanded",
+  ]) {
+    const previous = localStorage.getItem(key);
+    stack.defer(() =>
+      previous === null ? localStorage.removeItem(key) : localStorage.setItem(key, previous),
+    );
+  }
+  return stack;
+}
+
+async function selectFilter(
+  container: Element,
+  filter: "done" | "working" | "snoozed" | "settled",
+) {
+  const tab = container.querySelector<HTMLButtonElement>(`[data-imsg-filter="${filter}"]`)!;
+  // A real press: the shift guard ignores clicks on rows that move without one.
+  await userEvent.click(tab);
+}
+
 describe("sidebar settled pagination", () => {
   function scrollNearEnd(button: Element) {
     const viewport = button.closest<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
     viewport.style.height = "360px";
     viewport.style.overflowY = "auto";
     viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight - 120;
-  }
-
-  function preserveFilters() {
-    const stack = new DisposableStack();
-    for (const key of [
-      "t3code:imessage:sidebar-filter",
-      "t3code:sidebar:working-expanded",
-      "t3code:sidebar:snoozed-expanded",
-      "t3code:sidebar:settled-expanded",
-    ]) {
-      const previous = localStorage.getItem(key);
-      stack.defer(() =>
-        previous === null ? localStorage.removeItem(key) : localStorage.setItem(key, previous),
-      );
-    }
-    return stack;
   }
 
   it("retries a failed page without revealing another one", async () => {
@@ -774,8 +784,7 @@ describe("sidebar settled pagination", () => {
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </SidebarProvider>,
     );
-    const tab = screen.container.querySelector<HTMLButtonElement>('[data-imsg-filter="settled"]')!;
-    await act(() => tab.click());
+    await selectFilter(screen.container, "settled");
     const settledRows = () =>
       screen.container.querySelectorAll(
         '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
@@ -837,8 +846,7 @@ describe("sidebar settled pagination", () => {
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </SidebarProvider>,
     );
-    const tab = screen.container.querySelector<HTMLButtonElement>('[data-imsg-filter="settled"]')!;
-    await act(() => tab.click());
+    await selectFilter(screen.container, "settled");
     const settledRows = () =>
       screen.container.querySelectorAll(
         '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
@@ -1068,6 +1076,7 @@ describe("sidebar thread card layout", () => {
     const environments = "environments" in row ? row.environments : 1;
     const scale = ("fontSize" in row ? row.fontSize : 16) / 16;
     await using _viewport = await useDesktopViewport();
+    using _filters = preserveFilters();
     using stack = new DisposableStack();
     const root = document.documentElement;
     const previousFontSize = root.style.fontSize;
@@ -1186,15 +1195,17 @@ describe("sidebar thread card layout", () => {
         </div>
       </SidebarProvider>,
     );
-    const working = screen.getByRole("button", { name: "Working 1" });
-    if (working.element().getAttribute("aria-expanded") !== "true") await userEvent.click(working);
-    for (const state of states) {
+    // Done lists every thread but the running one, which has its own filter.
+    await selectFilter(screen.container, "done");
+    for (const state of states.filter((candidate) => candidate !== "working")) {
       await expect.element(screen.getByText(thread(state).title).first()).toBeVisible();
     }
     if (!("hidden" in layout && layout.hidden.includes("pullRequest"))) {
       await expect.element(screen.getByRole("link", { name: /PR #4242/ })).toBeInTheDocument();
     }
     for (const [index, state] of states.entries()) {
+      await selectFilter(screen.container, state === "working" ? "working" : "done");
+      await expect.element(screen.getByText(thread(state).title).first()).toBeVisible();
       const item = screen.container.querySelector<HTMLElement>(
         `[data-thread-item$="thread-${state}"]`,
       )!;
@@ -1276,6 +1287,7 @@ describe("sidebar thread card layout", () => {
 
   it("shows the running subagents badge on a Working thread with no pending background tasks", async () => {
     await using _viewport = await useDesktopViewport();
+    using _filters = preserveFilters();
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
@@ -1353,10 +1365,7 @@ describe("sidebar thread card layout", () => {
       </SidebarProvider>,
     );
 
-    const workingToggle = screen.getByRole("button", { name: /^Working\s*2$/ });
-    if (workingToggle.element().getAttribute("aria-expanded") !== "true") {
-      await userEvent.click(workingToggle);
-    }
+    await selectFilter(screen.container, "working");
 
     await expect.element(screen.getByText(workingWithSubagents.title)).toBeVisible();
     await expect.element(screen.getByText(workingWithoutSubagents.title)).toBeVisible();
@@ -1379,16 +1388,15 @@ describe("sidebar thread group collapse", () => {
   // regression: #51884 toggling a group in Snoozed collapsed the same group in Active above it
   it("expands a group in Snoozed without collapsing it in Active", async () => {
     using stack = new DisposableStack();
-    for (const key of ["t3code:sidebar:collapsed-groups", "t3code:sidebar:snoozed-expanded"]) {
-      const previous = window.localStorage.getItem(key);
-      stack.defer(() =>
-        previous === null
-          ? window.localStorage.removeItem(key)
-          : window.localStorage.setItem(key, previous),
-      );
-    }
-    window.localStorage.removeItem("t3code:sidebar:collapsed-groups");
-    window.localStorage.setItem("t3code:sidebar:snoozed-expanded", "true");
+    using _filters = preserveFilters();
+    const collapsedKey = "t3code:sidebar:collapsed-groups";
+    const previousCollapsed = localStorage.getItem(collapsedKey);
+    stack.defer(() =>
+      previousCollapsed === null
+        ? localStorage.removeItem(collapsedKey)
+        : localStorage.setItem(collapsedKey, previousCollapsed),
+    );
+    localStorage.removeItem(collapsedKey);
 
     const proj = project("t3code");
     const group = { id: "shared-group", name: "Shared Group" };
@@ -1439,15 +1447,18 @@ describe("sidebar thread group collapse", () => {
       screen.container.querySelector<HTMLButtonElement>(
         `button[data-sidebar-row="group:${section}:shared-group"]`,
       )!;
-    await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "false");
+    await selectFilter(screen.container, "snoozed");
+    await expect.poll(() => heading("snoozed")?.getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(heading("snoozed"));
-    await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
-    expect(heading("active").getAttribute("aria-expanded")).toBe("true");
+    await expect.poll(() => heading("snoozed")?.getAttribute("aria-expanded")).toBe("true");
+    await selectFilter(screen.container, "done");
+    await expect.poll(() => heading("active")?.getAttribute("aria-expanded")).toBe("true");
   });
 });
 
 describe("sidebar thread hover card", () => {
   it("lays a right-to-left machine name out right to left", async () => {
+    using _filters = preserveFilters();
     using stack = new DisposableStack();
     const activeProject = project("active");
     const machineName = "حاسوب المكتب الرئيسي في الطابق الثاني";
@@ -1465,6 +1476,7 @@ describe("sidebar thread hover card", () => {
       </SharedTooltipProvider>,
     );
 
+    await selectFilter(screen.container, "done");
     await userEvent.hover(screen.getByText("Thread 0").first());
 
     const cardLine = () =>
