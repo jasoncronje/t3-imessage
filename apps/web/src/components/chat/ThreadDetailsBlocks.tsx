@@ -184,8 +184,9 @@ export function ThreadDetailsBlocks(props: {
                     ? run[0]!.id
                     : `${group}-${runs.slice(0, index).filter((other) => other[0]!.group === group).length}`
                 }
+                // `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon.
                 data-thread-details-unit={sectionKey(run[0]!)}
-                className="rounded-xl not-has-[[data-thread-details-block]:not(:empty)]:hidden"
+                className="rounded-xl not-has-[[data-thread-details-block]>*]:hidden"
               >
                 {group === null ? (
                   rows

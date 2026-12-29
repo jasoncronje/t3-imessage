@@ -26,7 +26,7 @@ This repository contains only the web frontend and the packages it needs to buil
 ## Before you install
 
 - **Only use code you trust.** A custom frontend runs with your desktop app's permissions. It can read conversations, access connected environments, and run commands. Review the code first and use it at your own risk.
-- **Match versions.** This fork is based on T3 Code `v0.1.17-nightly.20261215.6253`. Other desktop versions may not work.
+- **Match versions.** This fork is based on T3 Code `v0.1.19-nightly.20261227.6885`. Other desktop versions may not work.
 
 ## Install
 
