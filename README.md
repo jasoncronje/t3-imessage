@@ -9,10 +9,9 @@
 > [!IMPORTANT]
 > **Unofficial project.** t3-imessage is an independent fork based on the [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. or Apple Inc. T3 Code is a trademark of T3 Tools, Inc. iMessage is a trademark of Apple Inc.
 
-<p align="center">
-  <img src="./.github/readme/light.png" width="49%" alt="A thread shown as message bubbles beside a conversation list, in light mode" />
-  <img src="./.github/readme/dark.png" width="49%" alt="The same thread in dark mode" />
-</p>
+<img src="./.github/readme/light.png" width="100%" alt="A finished thread shown as message bubbles beside a list of conversations, in light mode" />
+
+<img src="./.github/readme/dark.png" width="100%" alt="A working thread with three prompts saved in its stash, in dark mode" />
 
 ## What changes
 
