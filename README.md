@@ -22,7 +22,7 @@
 - Each thread has its own stash for saved prompts, with optional auto-send when the agent finishes.
 - Light and dark modes are both supported.
 
-Only the web frontend is customized. The server, desktop, mobile, and marketing code comes from upstream and is not distributed by this project.
+This repository contains only the web frontend and the packages it needs to build. The T3 Code desktop app supplies the server and everything else.
 
 ## Before you install
 
@@ -43,11 +43,13 @@ vp build
 
 In the T3 Code desktop app, open **View → Use Custom Frontend…**, choose the `apps/web/dist` folder, then select **Trust and Use**.
 
-To update, run `git pull`, `vp i`, and `vp build` again. See [custom frontends](./docs/user/custom-frontends.md) for live development and for returning to the standard frontend.
+To update, run `git pull`, `vp i`, and `vp build` again. To go back to the standard frontend, choose **View → Restore Bundled Frontend**.
+
+For live edits, run `vp dev` in `apps/web` and enter the local URL it prints under **View → Use Custom Frontend…** instead of a folder.
 
 ## Where the changes live
 
-Most of the theme is in [`apps/web/src/imessage`](./apps/web/src/imessage). The rest is spread through the upstream components it changes. The other documentation in this repository is upstream's and describes T3 Code itself.
+Most of the theme is in [`apps/web/src/imessage`](./apps/web/src/imessage). The rest is spread through the upstream components it changes.
 
 Please report problems with this frontend here, not to the T3 Code maintainers.
 
